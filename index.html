@@ -17,7 +17,7 @@
 const CONFIG = {
 
   // Her name or nickname (shown on the shop sign, the cake and the letter)
-  name: "My Love",
+  name: "Oun Neath",
 
   // Your name, used to sign the letter at the end
   from: "Your Love",
@@ -27,7 +27,7 @@ const CONFIG = {
 
   // The welcome card. First line = "welcome, her name". Lines starting with ✿
   // become the "today's special" list. "\n" = new line
-  welcomeMessage: "welcome, Oun Neath ♡\n\nthis little shop opened\njust for you today.\n\ntoday's special:\n✿ a bouquet picked by you\n✿ something sweet\n✿ a letter from me",
+  welcomeMessage: "welcome, {name} ♡\n\nthis little shop opened\njust for you today.\n\ntoday's special:\n✿ a bouquet picked by you\n✿ something sweet\n✿ a letter from me",
 
   // The flowers she can pick (up to 8). Each one shows a little tag with
   // the flower's meaning and your reason.
@@ -1233,7 +1233,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
      SETTINGS (from CONFIG, with safe defaults)
      ======================================================================== */
   const DEFAULTS = {
-    name: 'My Love', from: 'Your Love', shopName: "{name}'s Flower Shop",
+    name: 'Oun Neath', from: 'Your Love', shopName: "{name}'s Flower Shop",
     welcomeMessage: 'welcome, {name} ♡', flowers: [], imagesFolder: 'images/',
     photos: [], backgroundPhotos: [], letter: '', music: '', songTitle: 'our song'
   };
