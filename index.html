@@ -51,20 +51,22 @@ const CONFIG = {
   //   place   = little postmark stamp on the back (optional)
   //   style   = (optional) the frame: polaroid, ornament, stamp, heart, film, tag
   //             leave it out and the frames take turns automatically
+  //   focus   = (optional) which part of the photo to keep when it is cropped,
+  //             "50% 50%" = middle, "85% 30%" = right side, near the top
   photos: [
-    { file: "photo1.jpg", caption: "our first date",   note: "I was so nervous… and you were so pretty 🥹", place: "where it started" },
-    { file: "photo2.jpg", caption: "my favorite smile", note: "this smile is my favorite thing in the whole world", place: "every day" },
-    { file: "photo3.jpg", caption: "sweet tooth 🍰",    note: "you + dessert = my favorite view in the world", place: "our café" },
-    { file: "photo4.jpg", caption: "you & me ♡",        note: "my favorite place is right next to you", place: "always" },
-    { file: "photo5.jpg", caption: "that trip ✈️",      note: "anywhere is my favorite place when you're there", place: "somewhere pretty" },
-    { file: "photo6.jpg", caption: "drama night",      note: "you cried at the ending and I pretended I didn't 🥲", place: "the sofa" },
-    { file: "photo7.jpg", caption: "silly us",         note: "nobody makes me laugh like you do 😂", place: "who knows" },
-    { file: "photo8.jpg", caption: "forever ♡",         note: "more trips, more laughs, more us. forever.", place: "always" }
+    { file: "photo1.jpg", caption: "you & me ♡",        note: "my favorite picture… because we're in it together", place: "my darling" },
+    { file: "photo2.jpg", caption: "my whole heart",    note: "you have all of my heart. all of it. always.", place: "forever" },
+    { file: "photo3.jpg", caption: "sweet tooth 🍰",    note: "I'd buy you every dessert in the world just to see this face", place: "dessert date" },
+    { file: "photo4.jpg", caption: "so pretty",         note: "how are you this pretty?? it's honestly not fair 🥹", place: "every day" },
+    { file: "photo5.jpg", caption: "car rides",         note: "every ride is better with you in the passenger seat", place: "on the road" },
+    { file: "photo6.jpg", caption: "two cuties 🧸",     note: "two cuties in one picture… but you're the cuter one", place: "teddy & you" },
+    { file: "photo7.jpg", caption: "sparkly girl ✨",   note: "even covered in glitter you're the cutest thing I've ever seen", place: "pajama day" },
+    { file: "photo8.jpg", caption: "food date 🍱",      note: "you + food = my favorite view in the whole world", place: "our food date", focus: "100% 12%" }
   ],
 
   // Extra photos that float softly in the red background behind the wall.
   // Use [] to reuse the wall photos above instead.
-  backgroundPhotos: ["bg1.jpg", "bg2.jpg", "bg3.jpg", "bg4.jpg", "bg5.jpg", "bg6.jpg", "bg7.jpg", "bg8.jpg", "bg9.jpg"],
+  backgroundPhotos: ["bg1.jpg", "bg2.jpg", "bg3.jpg", "bg4.jpg", "bg5.jpg"],
 
   // The letter inside the card at the end. Leave an empty line between paragraphs.
   // (Write it between the two ` marks. Don't use the ` character inside the letter.)
@@ -796,7 +798,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
 }
 .m-tag .frame::before { content: ""; position: absolute; left: 50%; top: 3.2cqw; width: 3.4cqw; height: 3.4cqw; translate: -50% 0; border-radius: 50%; background: #7E0A1E; box-shadow: 0 0 0 .8cqw #C79A62; }
 .m-tag .mph { aspect-ratio: .9; border: 1.2cqw solid #fff; border-radius: .4cqw; }
-.m-tag .lbl { height: 9cqw; line-height: 9cqw; font: 700 4.8cqw/9cqw var(--f-hand); color: #6B3A1E; padding: 0 1cqw; }
+.m-tag .lbl { height: 9cqw; line-height: 9cqw; font: 700 4.2cqw/9cqw var(--f-hand); color: #6B3A1E; padding: 0 1cqw; }
 .m-tag .str { width: 3px; height: calc(var(--len) + 4.6cqw); margin-bottom: -4.6cqw; background: repeating-linear-gradient(#fff 0 4px, #D62839 4px 8px); }
 .m-tag .clip.bowc { top: 4.6cqw; width: 14cqw; }
 
@@ -2245,13 +2247,14 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
       probe.src = C.imagesFolder + encodeURI(list[0]);
     }));
   }
-  function loadPhoto(holder, file, alt) {
+  function loadPhoto(holder, file, alt, focus) {
     const want = file;
     holder.dataset.file = file;
     resolvePhoto(file).then((url) => {
       if (!url || holder.dataset.file !== want) return;
       const img = new Image();
       img.alt = alt || ''; img.decoding = 'async'; img.draggable = false; img.src = url;
+      if (focus) img.style.objectPosition = focus;
       holder.appendChild(img); holder.classList.add('has');
     });
   }
@@ -2354,18 +2357,18 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
     mwall.innerHTML = `<div class="mwall-in">${html}<p class="mend">♡ more memories to make ♡</p></div>`;
     $$('.mem', mwall).forEach((m) => {
       const p = PHOTOS[+m.dataset.i];
-      loadPhoto($('.mph', m), p.file, fill(p.caption || ''));
+      loadPhoto($('.mph', m), p.file, fill(p.caption || ''), p.focus);
     });
   })();
 
   (function buildDrift() {
     const COLS = 3, per = Math.max(5, Math.ceil(BG_PHOTOS.length / COLS));
     const ARS = [.78, 1, .72, .9, 1.18, .82];
-    let k = 0, html = '';
+    let html = '';
     for (let c = 0; c < COLS; c++) {
       const tiles = [];
       for (let j = 0; j < per; j++) {
-        tiles.push(`<div class="dtile" style="--ar:${ARS[(c * 2 + j) % ARS.length]}" data-f="${BG_PHOTOS.length ? esc(BG_PHOTOS[k++ % BG_PHOTOS.length]) : ''}"></div>`);
+        tiles.push(`<div class="dtile" style="--ar:${ARS[(c * 2 + j) % ARS.length]}" data-f="${BG_PHOTOS.length ? esc(BG_PHOTOS[(c * 2 + j) % BG_PHOTOS.length]) : ''}"></div>`);
       }
       html += `<div class="dcol" style="--dur:${[64, 82, 72][c]}s">${tiles.join('')}${tiles.join('')}</div>`;   // twice for a seamless loop
     }
@@ -2405,7 +2408,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
     pvCard.classList.remove('flipped');
     pvPh.classList.remove('has');
     pvPh.innerHTML = `<span class="ph-empty">${FLAKE}your photo here</span>`;
-    loadPhoto(pvPh, p.file, fill(p.caption || ''));
+    loadPhoto(pvPh, p.file, fill(p.caption || ''), p.focus);
     $('.pv-cap', pv).textContent = fill(p.caption || '');
     $('.postmark', pv).innerHTML = `${esc(fill(p.place || 'with love'))}<br>❄`;
     $('.pc-note', pv).textContent = fill(p.note || p.caption || '');
