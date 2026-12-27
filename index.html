@@ -43,18 +43,28 @@ const CONFIG = {
   // The folder where your photos are (you don't need to change this)
   imagesFolder: "images/",
 
-  // Your photos, hanging on the shop's photo wall. Put files with these names
-  // inside the "images" folder. Missing photos show a cute placeholder.
-  //   caption = written under the photo
-  //   note    = written on the back (she taps the photo to flip it)
+  // Your photos on the Christmas memory wall. Put files with these names
+  // inside the "images" folder (.jpg, .jpeg, .png or .webp all work).
+  // Missing photos show a little snowflake card instead.
+  //   caption = written on the frame
+  //   note    = written on the back (she opens the photo and taps it to flip)
   //   place   = little postmark stamp on the back (optional)
+  //   style   = (optional) the frame: polaroid, ornament, stamp, heart, film, tag
+  //             leave it out and the frames take turns automatically
   photos: [
     { file: "photo1.jpg", caption: "our first date",   note: "I was so nervous… and you were so pretty 🥹", place: "where it started" },
-    { file: "photo2.jpg", caption: "sweet tooth 🍰",    note: "you + dessert = my favorite view in the world", place: "our café" },
-    { file: "photo3.jpg", caption: "that trip ✈️",      note: "anywhere is my favorite place when you're there", place: "somewhere pretty" },
-    { file: "photo4.jpg", caption: "drama night",      note: "you cried at the ending and I pretended I didn't 🥲", place: "the sofa" },
-    { file: "photo5.jpg", caption: "us ♡",             note: "more trips, more laughs, more us. forever.", place: "always" }
+    { file: "photo2.jpg", caption: "my favorite smile", note: "this smile is my favorite thing in the whole world", place: "every day" },
+    { file: "photo3.jpg", caption: "sweet tooth 🍰",    note: "you + dessert = my favorite view in the world", place: "our café" },
+    { file: "photo4.jpg", caption: "you & me ♡",        note: "my favorite place is right next to you", place: "always" },
+    { file: "photo5.jpg", caption: "that trip ✈️",      note: "anywhere is my favorite place when you're there", place: "somewhere pretty" },
+    { file: "photo6.jpg", caption: "drama night",      note: "you cried at the ending and I pretended I didn't 🥲", place: "the sofa" },
+    { file: "photo7.jpg", caption: "silly us",         note: "nobody makes me laugh like you do 😂", place: "who knows" },
+    { file: "photo8.jpg", caption: "forever ♡",         note: "more trips, more laughs, more us. forever.", place: "always" }
   ],
+
+  // Extra photos that float softly in the red background behind the wall.
+  // Use [] to reuse the wall photos above instead.
+  backgroundPhotos: ["bg1.jpg", "bg2.jpg", "bg3.jpg", "bg4.jpg", "bg5.jpg", "bg6.jpg", "bg7.jpg", "bg8.jpg", "bg9.jpg"],
 
   // The letter inside the card at the end. Leave an empty line between paragraphs.
   // (Write it between the two ` marks. Don't use the ` character inside the letter.)
@@ -613,109 +623,240 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
 .hb.show .hb-ko { animation: popIn .7s var(--ease-pop) 1.35s both; }
 
 /* ==========================================================================
-   11. SCENE 6 — PHOTO WALL
+   11. SCENE 6 — CHRISTMAS MEMORY WALL
    ========================================================================== */
-.wall {
-  --cw: min(64vw, 250px, 40dvh);
+#s-memories { gap: 8px; overflow: hidden; }
+#s-memories::before {   /* deep christmas red */
+  content: ""; position: absolute; inset: 0; z-index: -4;
+  background: radial-gradient(ellipse 120% 80% at 50% 26%, #D3192F 0%, #A10E24 50%, #5E0517 100%);
+}
+#app[data-scene="memories"] .pdot { color: rgba(255, 255, 255, .28); }
+#app[data-scene="memories"] .pdot.done { color: #FFC9D1; }
+#app[data-scene="memories"] .pdot.now { color: #FFD36B; }
+
+/* photos drifting slowly in the background */
+.drift {
+  position: absolute; inset: -14% -22%; z-index: -3;
+  display: flex; gap: 12px; rotate: -9deg; pointer-events: none;
+}
+.dcol { flex: 1; display: flex; flex-direction: column; animation: driftUp var(--dur, 70s) linear infinite; }
+.dcol:nth-child(2) { animation-direction: reverse; }
+@keyframes driftUp { to { transform: translateY(-50%); } }
+.dtile {
+  flex: none; position: relative; margin-bottom: 12px; overflow: hidden;
+  aspect-ratio: var(--ar, .8); border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06));
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .16);
+}
+.dtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dtile:not(.has)::after { content: "❄"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; color: rgba(255, 255, 255, .25); }
+.dtint {   /* red veil so the wall stays the star */
+  position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 42%, rgba(150, 10, 32, .42), rgba(80, 3, 18, .74) 100%),
+    linear-gradient(rgba(110, 6, 26, .38), rgba(70, 2, 15, .5));
+}
+#s-memories:not(.on) .dcol, #s-memories:not(.on) .snow i { animation-play-state: paused; }
+
+/* snow */
+.snow { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.snow i {
+  position: absolute; top: -12px; left: var(--x);
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: #fff; opacity: var(--o); filter: blur(var(--b, 0));
+  animation: snowFall var(--d) linear var(--dl) infinite, snowSway calc(var(--d) / 3) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes snowFall { to { translate: 0 calc(100vh + 40px); } }
+@keyframes snowSway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+
+/* title in candy-cane colors */
+#s-memories .title {
+  color: #E0233D;
+  text-shadow: 2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 1.5px 1.5px 0 #fff, -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 0 5px 0 #F3C25B;
+}
+#s-memories .title::before, #s-memories .title::after { content: "❄"; color: #FFE6A6; }
+#s-memories .sub { color: #FFE1E6; }
+#s-memories .btn { background: linear-gradient(135deg, #F0435A 0%, #D21F38 55%, #B3122C 100%); box-shadow: 0 5px 0 #6E0717, 0 10px 22px rgba(40, 0, 8, .45), inset 0 0 0 2px rgba(255, 255, 255, .35); text-shadow: 0 1px 2px rgba(90, 0, 15, .45); }
+#s-memories .btn:active { box-shadow: 0 1px 0 #6E0717, 0 4px 10px rgba(40, 0, 8, .3), inset 0 0 0 2px rgba(255, 255, 255, .35); }
+
+/* the wall: garlands with photos hanging off them */
+.mwall {
   flex: 1 1 auto; min-height: 0;
   width: calc(100% + 40px); margin: 0 -20px;
-  display: flex; align-items: center;
-  overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  container-type: inline-size;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 16px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(transparent 0, #000 16px, #000 calc(100% - 36px), transparent);
 }
-.wall::-webkit-scrollbar { display: none; }
-.wall-in {
-  flex: none; position: relative;
-  display: flex; align-items: flex-start; gap: 24px;
-  padding: 34px calc(50% - var(--cw) / 2) 30px;
-  min-width: 100%;
+.mwall::-webkit-scrollbar { display: none; }
+.mwall-in { padding: 4cqw 0 6cqw; }
+.mrow { position: relative; height: 76cqw; }
+.mrow.solo { height: 70cqw; }
+.garland { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; overflow: visible; pointer-events: none; }
+.gl { animation: glowTw 1.7s ease-in-out infinite alternate; }
+@keyframes glowTw { from { opacity: .18; } to { opacity: .85; } }
+.mend { text-align: center; font: 700 22px var(--f-hand); color: #FFD9DF; padding-top: 2cqw; }
+
+.mem {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--w); margin-left: calc(var(--w) / -2);
+  transform-origin: 50% 0;
+  rotate: var(--r1);
+  animation: memSway var(--sd, 4s) ease-in-out infinite alternate;
+  cursor: pointer; outline-offset: 6px;
 }
-.wall-in::before { /* pink + lilac ribbon string */
-  content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 4px;
-  background: repeating-linear-gradient(90deg, var(--pink) 0 10px, var(--lavender) 10px 20px);
-  border-radius: 4px; box-shadow: 0 1px 0 #fff;
+@keyframes memSway { from { rotate: var(--r1); } to { rotate: var(--r2); } }
+.str { display: block; position: relative; z-index: 2; width: 2px; height: var(--len); margin: 0 auto; background: linear-gradient(#F6DA8C, #C9973A); border-radius: 2px; }
+.mem-in { position: relative; filter: drop-shadow(0 8px 9px rgba(40, 0, 8, .38)) drop-shadow(0 2px 2px rgba(40, 0, 8, .25)); }
+.mwall.in .mem-in { animation: memDrop .9s var(--ease-pop) var(--dd, 0s) both; }
+@keyframes memDrop { from { opacity: 0; translate: 0 -46px; scale: .6; } }
+.frame { position: relative; transition: transform .15s; }
+.mem:active .frame { transform: scale(.96); }
+.mph { position: relative; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, #FFE9EC, #F5C3CB); }
+.mph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mph .ph-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mph .ph-empty svg { width: 30%; min-width: 26px; height: auto; display: block; opacity: .75; }
+.mph.has .ph-empty { display: none; }
+.lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.lbl.out { width: 150%; margin: 2cqw 0 0 -25%; font: 700 5cqw/1.1 var(--f-hand); color: #FFF1D9; text-shadow: 0 2px 0 rgba(60, 0, 12, .45); filter: none; }
+.mem.seen .mem-in::after {   /* little "opened" heart */
+  content: "♥"; position: absolute; right: -2cqw; top: 38%; z-index: 4;
+  width: 7cqw; height: 7cqw; border-radius: 50%; display: grid; place-items: center;
+  background: #FFD36B; color: #C8102E; font-size: 4cqw; line-height: 1;
+  box-shadow: 0 0 0 .7cqw #fff;
+  animation: popIn .5s var(--ease-pop) both;
 }
-.hang {
-  flex: none; width: var(--cw);
-  scroll-snap-align: center;
-  position: relative;
-  transform-origin: 50% -14px;
-  animation: hangSway 4s ease-in-out infinite alternate;
-  perspective: 900px;
-  cursor: pointer;
+
+/* clips */
+.clip { position: absolute; left: 50%; top: 0; z-index: 3; pointer-events: none; }
+.clip.pin {   /* wooden clothespin */
+  width: 3.6cqw; height: 9.5cqw; translate: -50% -55%; border-radius: 1cqw;
+  background: linear-gradient(90deg, #E9BD8D, #C98E5A 58%, #A86F3E);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
 }
-.hang:nth-child(2n) { animation-delay: -2s; animation-duration: 4.6s; }
-@keyframes hangSway { from { transform: rotate(var(--r1, -2.5deg)); } to { transform: rotate(var(--r2, 2deg)); } }
-.pin {   /* heart clip */
-  position: absolute; left: 50%; top: -26px; translate: -50% 0; z-index: 3;
-  width: 34px; height: 34px;
-  filter: drop-shadow(0 2px 2px rgba(150, 80, 160, .3));
+.clip.pin::after { content: ""; position: absolute; left: -.4cqw; right: -.4cqw; top: 40%; height: 1.5cqw; border-radius: .5cqw; background: linear-gradient(#D7DEE4, #8D99A4); }
+.clip.cap {   /* ornament cap + ring */
+  width: 9cqw; height: 5cqw; translate: -50% -78%; border-radius: 1.2cqw 1.2cqw .5cqw .5cqw;
+  background: linear-gradient(90deg, #A9781F, #F9E09A 42%, #D9A646 70%, #A9781F);
+  box-shadow: inset 0 -1cqw 0 rgba(120, 70, 0, .25);
 }
-.pin svg { width: 100%; height: 100%; display: block; }
-.hang:nth-child(3n+1) { --tint: #FFFFFF; }
-.hang:nth-child(3n+2) { --tint: #FFF0F6; }
-.hang:nth-child(3n) { --tint: #F6F0FF; }
-.card3d {
-  position: relative; width: 100%; aspect-ratio: .8;
-  transform-style: preserve-3d;
-  transition: transform .8s var(--ease-pop);
+.clip.cap::before { content: ""; position: absolute; left: 50%; top: -2.8cqw; width: 3.2cqw; height: 3.2cqw; translate: -50% 0; border-radius: 50%; border: .7cqw solid #E9C46A; }
+.clip.bowc { width: 17cqw; height: auto; translate: -50% -50%; overflow: visible; }
+
+/* frame 1 · polaroid */
+.m-polaroid .frame { background: #fff; padding: 2.4cqw 2.4cqw 0; border-radius: .8cqw; }
+.m-polaroid .mph { aspect-ratio: 1 / 1.04; border-radius: .4cqw; }
+.m-polaroid .lbl { height: 9.5cqw; line-height: 9.5cqw; font: 700 5cqw/9.5cqw var(--f-hand); color: #8E1022; padding: 0 1cqw; }
+
+/* frame 2 · christmas ornament */
+.m-ornament .frame {
+  aspect-ratio: 1; border-radius: 50%; padding: 2.6cqw;
+  background: radial-gradient(circle at 32% 26%, #FF8F9C 0, #E3263F 32%, #A60F27 72%, #6E0716 100%);
 }
-.hang.flipped .card3d { transform: rotateY(180deg); }
-.face {
-  position: absolute; inset: 0;
-  -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  border-radius: 8px;
-  box-shadow: 0 10px 22px rgba(120, 70, 140, .2), 0 2px 4px rgba(120, 70, 140, .1);
+.m-ornament .mph { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1.1cqw #F2C14E, 0 0 0 1.5cqw #A9781F; }
+.m-ornament .frame::after {   /* glass shine */
+  content: ""; position: absolute; left: 14%; top: 9%; width: 42%; height: 26%; border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 40%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%);
+  rotate: -28deg; pointer-events: none;
 }
-.front { background: var(--tint, #fff); padding: 10px 10px 0; display: flex; flex-direction: column; }
-.front::after {   /* little heart sticker */
-  content: "♥"; position: absolute; right: 10px; bottom: 12px;
-  font-size: 16px; color: var(--pink); transform: rotate(14deg);
+
+/* frame 3 · postage stamp */
+.m-stamp .frame {
+  --s: 2.8cqw;
+  background: #FFF8EC; padding: calc(var(--s) * 1.15);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, transparent 32%, #000 35%) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, transparent 32%, #000 35%) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round;
 }
-.ph {
-  position: relative; flex: 1 1 auto; overflow: hidden; border-radius: 5px;
-  background: linear-gradient(160deg, #FBE3EE, #E7DAFA);
-  display: grid; place-items: center;
+.m-stamp .mph { aspect-ratio: .86; box-shadow: inset 0 0 0 .6cqw #FFF8EC, inset 0 0 0 1cqw #D62839; }
+.m-stamp .lbl { padding-top: 1.2cqw; font: 700 4.4cqw/1.1 var(--f-hand); color: #B3122C; }
+
+/* frame 4 · heart */
+.m-heart .frame { aspect-ratio: 1.14; padding: 2.2cqw; background: #fff; -webkit-mask: var(--heartMask) center / 100% 100% no-repeat; mask: var(--heartMask) center / 100% 100% no-repeat; }
+.m-heart .mph { width: 100%; height: 100%; -webkit-mask: var(--heartMask) center / 100% 100% no-repeat; mask: var(--heartMask) center / 100% 100% no-repeat; }
+.m-heart .str { height: calc(var(--len) + 5.5cqw); margin-bottom: -5.5cqw; }
+.m-heart .clip.bowc { top: 5.5cqw; }
+
+/* frame 5 · film strip */
+.m-film .frame { background: #241A1C; padding: 5.4cqw 2.2cqw 4.6cqw; border-radius: .6cqw; }
+.m-film .frame::before, .m-film .frame::after {
+  content: ""; position: absolute; left: 1.6cqw; right: 1.6cqw; height: 2.2cqw; top: 1.6cqw;
+  background: repeating-linear-gradient(90deg, #F3E7D8 0 2.6cqw, transparent 2.6cqw 4.6cqw);
 }
-.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ph .ph-empty { text-align: center; color: var(--berry); font: 600 13px var(--f-round); opacity: .85; }
-.ph .ph-empty svg { width: 58px; height: 58px; display: block; margin: 0 auto 6px; }
-.ph.has .ph-empty { display: none; }
-.cap { flex: none; height: 46px; display: grid; place-items: center; font: 700 21px var(--f-hand); color: var(--cocoa); text-align: center; line-height: 1; padding: 0 4px; }
-.back {
+.m-film .frame::after { top: auto; bottom: 1.4cqw; }
+.m-film .mph { aspect-ratio: .8; border-radius: .3cqw; }
+.m-film .lbl { padding-top: 1.4cqw; font: 600 2.9cqw var(--f-round); letter-spacing: .06em; text-transform: uppercase; color: #F2A541; }
+
+/* frame 6 · gift tag */
+.m-tag .frame {
+  background: linear-gradient(160deg, #F0D5AD, #D7AE78);
+  padding: 9.5cqw 2.4cqw 0;
+  clip-path: polygon(24% 0, 76% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+  border-radius: 0 0 1cqw 1cqw;
+}
+.m-tag .frame::before { content: ""; position: absolute; left: 50%; top: 3.2cqw; width: 3.4cqw; height: 3.4cqw; translate: -50% 0; border-radius: 50%; background: #7E0A1E; box-shadow: 0 0 0 .8cqw #C79A62; }
+.m-tag .mph { aspect-ratio: .9; border: 1.2cqw solid #fff; border-radius: .4cqw; }
+.m-tag .lbl { height: 9cqw; line-height: 9cqw; font: 700 4.8cqw/9cqw var(--f-hand); color: #6B3A1E; padding: 0 1cqw; }
+.m-tag .str { width: 3px; height: calc(var(--len) + 4.6cqw); margin-bottom: -4.6cqw; background: repeating-linear-gradient(#fff 0 4px, #D62839 4px 8px); }
+.m-tag .clip.bowc { top: 4.6cqw; width: 14cqw; }
+
+/* the big photo view */
+.pv {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: calc(70px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  background: rgba(48, 0, 10, .62);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  animation: fadeIn .35s ease both;
+}
+.pv-card { position: relative; width: min(100%, 330px, 52dvh); perspective: 1100px; cursor: pointer; touch-action: pan-y; animation: pvIn .6s var(--ease-pop) both; }
+@keyframes pvIn { from { opacity: 0; transform: translateY(30px) scale(.7) rotate(-6deg); } }
+.pv-3d { position: relative; aspect-ratio: .8; transform-style: preserve-3d; transition: transform .8s var(--ease-pop); }
+.pv-card.flipped .pv-3d { transform: rotateY(180deg); }
+.pv-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 10px; box-shadow: 0 18px 40px rgba(30, 0, 6, .5); }
+.pv-front { background: #fff; padding: 12px 12px 0; display: flex; flex-direction: column; }
+.pv-front .mph { flex: 1 1 auto; border-radius: 6px; }
+.pv-front .mph .ph-empty { text-align: center; font: 600 14px var(--f-round); color: #B3122C; }
+.pv-front .mph .ph-empty svg { margin: 0 auto 6px; width: 64px; }
+.pv-cap { height: 58px; display: grid; place-items: center; font: 700 26px/1 var(--f-hand); color: #8E1022; text-align: center; padding: 0 6px; }
+.holly { position: absolute; left: -22px; top: -24px; width: 84px; height: auto; z-index: 2; overflow: visible; filter: drop-shadow(0 3px 3px rgba(40, 0, 8, .3)); }
+.pv-back {
   transform: rotateY(180deg);
-  background: #FFFBFE;
-  background-image: linear-gradient(transparent calc(100% - 1px), rgba(162, 123, 211, .25) 1px);
+  background-color: #FFF9F1;
+  background-image: linear-gradient(transparent calc(100% - 1px), rgba(214, 40, 57, .16) 1px);
   background-size: 100% 30px;
-  padding: 18px 16px;
+  padding: 24px 22px;
   display: flex; flex-direction: column;
+  box-shadow: inset 0 0 0 7px #FFF9F1, inset 0 0 0 9px #D62839, inset 0 0 0 12px #FFF9F1, inset 0 0 0 13.5px #1F7A47, 0 18px 40px rgba(30, 0, 6, .5);
 }
 .pc-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.pc-label { font: 800 10px var(--f-body); letter-spacing: .2em; color: var(--violet); text-transform: uppercase; }
+.pc-label { font: 800 10px var(--f-body); letter-spacing: .2em; color: #1F7A47; text-transform: uppercase; max-width: 60%; line-height: 1.6; }
 .stamp {
-  position: relative; width: 52px; height: 62px; flex: none;
-  background: var(--lilac);
-  border: 3px dotted #fff; outline: 2px solid var(--lilac);
-  display: grid; place-items: center;
-  rotate: 4deg;
+  position: relative; width: 54px; height: 64px; flex: none;
+  background: #FFE3E6; border: 3px dotted #fff; outline: 2px solid #FFE3E6;
+  display: grid; place-items: center; rotate: 4deg;
 }
-.stamp svg { width: 36px; height: 36px; }
+.stamp svg { width: 38px; height: 42px; }
 .postmark {
-  position: absolute; right: 62px; top: 46px;
-  width: 62px; height: 62px; border-radius: 50%;
-  border: 2px solid rgba(194, 84, 122, .45);
+  position: absolute; right: 66px; top: 50px;
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 2px solid rgba(200, 16, 46, .45);
   display: grid; place-items: center; text-align: center;
   font: 800 8px/1.2 var(--f-body); letter-spacing: .08em; text-transform: uppercase;
-  color: rgba(194, 84, 122, .65); rotate: -14deg; padding: 6px;
+  color: rgba(200, 16, 46, .7); rotate: -14deg; padding: 6px;
 }
-.pc-note { flex: 1 1 auto; display: flex; align-items: center; font: 400 22px/1.25 var(--f-hand); color: var(--cocoa); padding-top: 26px; }
-.pc-to { font: 700 18px var(--f-hand); color: var(--berry); text-align: right; }
-.mdots { flex: none; display: flex; gap: 6px; justify-content: center; }
-.mdots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(162, 123, 211, .28); transition: background .3s, transform .3s; }
-.mdots i.on { background: var(--berry); transform: scale(1.3); }
-.mdots i.seen:not(.on) { background: var(--pink); }
+.pc-note { flex: 1 1 auto; display: flex; align-items: center; font: 400 23px/1.25 var(--f-hand); color: #5A1420; padding-top: 30px; }
+.pc-to { font: 700 19px var(--f-hand); color: #C8102E; text-align: right; }
+.pv-hint { font-size: 14px; font-weight: 700; color: #FFE1E6; text-align: center; }
+.pv-nav { display: flex; gap: 16px; align-items: center; }
+.pv-b {
+  width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #C8102E; font: 600 28px/1 var(--f-round);
+  box-shadow: 0 4px 0 #F3C25B, 0 8px 18px rgba(30, 0, 6, .35);
+  transition: transform .12s;
+}
+.pv-b:active { transform: translateY(3px); }
+.pv-b.pv-x { width: 42px; height: 42px; font-size: 18px; background: #FFE3E6; }
 
 /* ==========================================================================
    12. SCENE 7 — ENVELOPE + LETTER
@@ -933,15 +1074,40 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
     <button class="btn" id="toMem" type="button" hidden>next →</button>
   </section>
 
-  <!-- 6. PHOTO WALL -->
-  <section class="scene" id="s-memories" data-name="memories" aria-label="Our photo wall">
+  <!-- 6. CHRISTMAS MEMORY WALL -->
+  <section class="scene" id="s-memories" data-name="memories" aria-label="Our memory wall">
+    <div class="drift" id="drift" aria-hidden="true"></div>
+    <div class="dtint" aria-hidden="true"></div>
+    <div class="snow" id="snow" aria-hidden="true"></div>
     <header class="sc-head">
-      <h2 class="title">our little photo wall</h2>
-      <p class="sub">tap a photo to flip it · swipe for more</p>
+      <h2 class="title">our little memories</h2>
+      <p class="sub">tap a photo to open it · scroll for more</p>
     </header>
-    <div class="wall" id="wall"><div class="wall-in" id="wallIn"></div></div>
-    <div class="mdots" id="mdots" aria-hidden="true"></div>
+    <div class="mwall" id="mwall"></div>
     <button class="btn" id="toLetter" type="button" hidden>one last thing… 💌</button>
+    <div class="pv" id="pv" hidden>
+      <div class="pv-card" id="pvCard" role="button" tabindex="0" aria-label="Flip the photo">
+        <div class="pv-3d">
+          <div class="pv-face pv-front">
+            <svg class="holly" id="holly" viewBox="-44 -34 88 68" aria-hidden="true"></svg>
+            <div class="mph pv-ph"></div>
+            <p class="pv-cap"></p>
+          </div>
+          <div class="pv-face pv-back">
+            <div class="pc-top"><span class="pc-label">a merry little memory</span><span class="stamp"></span></div>
+            <span class="postmark"></span>
+            <p class="pc-note"></p>
+            <p class="pc-to"></p>
+          </div>
+        </div>
+      </div>
+      <p class="pv-hint" id="pvHint"></p>
+      <div class="pv-nav">
+        <button class="pv-b" id="pvPrev" type="button" aria-label="Previous photo">‹</button>
+        <button class="pv-b pv-x" id="pvClose" type="button" aria-label="Close">✕</button>
+        <button class="pv-b" id="pvNext" type="button" aria-label="Next photo">›</button>
+      </div>
+    </div>
   </section>
 
   <!-- 7. ENVELOPE + LETTER -->
@@ -983,7 +1149,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   const DEFAULTS = {
     name: 'My Love', from: 'Your Love', shopName: "{name}'s Flower Shop",
     welcomeMessage: 'welcome, {name} ♡', flowers: [], imagesFolder: 'images/',
-    photos: [], letter: '', music: '', songTitle: 'our song'
+    photos: [], backgroundPhotos: [], letter: '', music: '', songTitle: 'our song'
   };
   const C = Object.assign({}, DEFAULTS, (typeof CONFIG === 'object' && CONFIG) || {});
   if (C.imagesFolder && !/\/$/.test(C.imagesFolder)) C.imagesFolder += '/';
@@ -2045,92 +2211,264 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   };
 
   /* ========================================================================
-     SCENE 6 — PHOTO WALL
+     SCENE 6 — CHRISTMAS MEMORY WALL
      ======================================================================== */
-  const wall = $('#wall'), wallIn = $('#wallIn'), mdots = $('#mdots'), toLetter = $('#toLetter');
+  const memScene = $('#s-memories'), mwall = $('#mwall'), toLetter = $('#toLetter');
+  const pv = $('#pv'), pvCard = $('#pvCard'), pvPh = $('.pv-ph', pv);
   const PHOTOS = (Array.isArray(C.photos) ? C.photos : []).filter(p => p && p.file);
+  const BG_PHOTOS = (Array.isArray(C.backgroundPhotos) && C.backgroundPhotos.length
+    ? C.backgroundPhotos : PHOTOS.map(p => p.file)).filter(f => typeof f === 'string' && f);
   const seen = new Set();
-  const PLACEHOLDER = flowerSVG('blossom', '-22 -22 44 44');
+  const NEED = Math.min(3, PHOTOS.length);   // photos to open before the letter button shows
+  const STYLES = ['polaroid', 'ornament', 'stamp', 'heart', 'film', 'tag'];
+  const WIDTH = { polaroid: 40, ornament: 36, stamp: 37, heart: 41, film: 35, tag: 33 };   // in % of the wall
+  const FLAKE = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><g stroke="#D9435A" stroke-width="1.7" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0 -10V10M0 -6.5l-3 -3M0 -6.5l3 -3M0 6.5l-3 3M0 6.5l3 3"/>`).join('')}</g></svg>`;
+  const TREE = `<svg viewBox="-20 -26 40 50" aria-hidden="true"><path d="M0 -19 L11 -5 H5 L14 7 H7 L17 18 H-17 L-7 7 H-14 L-5 -5 H-11Z" fill="#1F7A47"/><rect x="-3" y="18" width="6" height="5" rx="1" fill="#8B5A3C"/><circle cx="-4" cy="-3" r="1.8" fill="#E0233D"/><circle cx="5" cy="5" r="1.8" fill="#F2C14E"/><circle cx="-7" cy="12" r="1.8" fill="#F2C14E"/><circle cx="8" cy="13" r="1.8" fill="#E0233D"/><path d="M0 -26l1.8 3.7 4 .6-2.9 2.8.7 4L0 -16.8l-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#F2C14E"/></svg>`;
+  const EMPTY = `<span class="ph-empty">${FLAKE}</span>`;
 
-  function loadPhoto(holder, file, alt) {
-    const m = file.match(/\.[a-z0-9]+$/i), base = m ? file.slice(0, -m[0].length) : file;
-    const list = [file].concat(['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG'].map(e => base + e))
-      .filter((v, i, a) => a.indexOf(v) === i);
-    let k = 0;
-    const img = new Image();
-    img.alt = alt || ''; img.decoding = 'async'; img.draggable = false;
-    img.onload = () => { holder.classList.add('has'); holder.appendChild(img); };
-    img.onerror = () => { k++; if (k < list.length) img.src = C.imagesFolder + encodeURI(list[k]); };
-    img.src = C.imagesFolder + encodeURI(list[0]);
+  // heart-shaped mask for the heart frame
+  document.documentElement.style.setProperty('--heartMask',
+    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='1.3 4.5 21.4 16.6' preserveAspectRatio='none'><path d='${HEART_D}'/></svg>`)}")`);
+
+  /** finds the real file once (tries .jpg/.png/... too), then remembers it */
+  const srcCache = {};
+  function resolvePhoto(file) {
+    if (srcCache[file]) return srcCache[file];
+    return (srcCache[file] = new Promise((res) => {
+      const m = file.match(/\.[a-z0-9]+$/i), base = m ? file.slice(0, -m[0].length) : file;
+      const list = [file].concat(['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG'].map(e => base + e))
+        .filter((v, i, a) => a.indexOf(v) === i);
+      let k = 0;
+      const probe = new Image();
+      probe.onload = () => res(probe.src);
+      probe.onerror = () => { k++; if (k < list.length) probe.src = C.imagesFolder + encodeURI(list[k]); else res(null); };
+      probe.src = C.imagesFolder + encodeURI(list[0]);
+    }));
   }
+  function loadPhoto(holder, file, alt) {
+    const want = file;
+    holder.dataset.file = file;
+    resolvePhoto(file).then((url) => {
+      if (!url || holder.dataset.file !== want) return;
+      const img = new Image();
+      img.alt = alt || ''; img.decoding = 'async'; img.draggable = false; img.src = url;
+      holder.appendChild(img); holder.classList.add('has');
+    });
+  }
+
+  // shared gradients for the garlands
+  memScene.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="gGold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".45" stop-color="#E9B949"/><stop offset="1" stop-color="#9C6B14"/></radialGradient>
+    <radialGradient id="gRed" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FF9AA6"/><stop offset=".45" stop-color="#E0233D"/><stop offset="1" stop-color="#7A0617"/></radialGradient>
+    <radialGradient id="gBerry" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#FF7C8A"/><stop offset=".6" stop-color="#D21F38"/><stop offset="1" stop-color="#8E0C20"/></radialGradient>
+  </defs></svg>`);
+
+  /** a garland drawn across the wall: 'pine' (pine + berries + warm lights) or 'lights' (a string of bulbs) */
+  const GP = 'M-10 8 Q200 70 410 8';
+  const gpt = (t) => {
+    const x = -10 + 420 * t, y = 8 * (1 - t) * (1 - t) + 140 * t * (1 - t) + 8 * t * t;
+    const dx = 420, dy = 124 * (1 - 2 * t), l = Math.hypot(dx, dy);
+    return { x, y, nx: -dy / l, ny: dx / l };
+  };
+  function garland(type, hangTs) {
+    const near = (t) => hangTs.some(h => Math.abs(h - t) < .05);
+    let s = '';
+    if (type === 'pine') {
+      s += `<path d="${GP}" stroke="#123722" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="${GP}" stroke="#1E5A36" stroke-width="21" stroke-dasharray="1.6 2.4" fill="none"/>
+        <path d="${GP}" stroke="#2C7A48" stroke-width="13" stroke-dasharray="1.2 3.2" stroke-dashoffset="1.4" fill="none"/>
+        <path d="${GP}" stroke="#4FA068" stroke-width="6" stroke-dasharray="1 5" fill="none" opacity=".85"/>`;
+      [.07, .17, .39, .5, .61, .83, .93].forEach((t, k) => {
+        if (near(t)) return;
+        const p = gpt(t), x = p.x + p.nx * 3, y = p.y + p.ny * 3;
+        if (k % 2 === 0) {
+          s += `<circle cx="${x - 3}" cy="${y + 1}" r="3.3" fill="url(#gBerry)"/><circle cx="${x + 3}" cy="${y + 1.5}" r="3.3" fill="url(#gBerry)"/><circle cx="${x}" cy="${y - 2.6}" r="3.3" fill="url(#gBerry)"/>`;
+        } else {
+          s += `<line x1="${x}" y1="${y - 2}" x2="${x}" y2="${y + 4}" stroke="#C9973A" stroke-width="1"/><circle cx="${x}" cy="${y + 8}" r="5" fill="url(#${k % 4 === 1 ? 'gGold' : 'gRed'})"/>`;
+        }
+      });
+      for (let k = 0; k < 16; k++) {
+        const t = (k + .5) / 16, p = gpt(t), o = k % 2 ? 5 : -4;
+        const x = p.x + p.nx * o, y = p.y + p.ny * o;
+        s += `<circle class="gl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#FFE39A" style="animation-delay:${(-Math.random() * 2).toFixed(2)}s"/>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7" fill="#FFF7DA"/>`;
+      }
+    } else {
+      s += `<path d="${GP}" stroke="#2B1C15" stroke-width="2" fill="none"/><path d="${GP}" stroke="#6E4D38" stroke-width="2" stroke-dasharray="3 5" fill="none"/>`;
+      const COLS = ['#FF4D5E', '#FFC84A', '#3DDC84', '#6CCBFF', '#FF8FC1'];
+      for (let k = 0; k < 12; k++) {
+        const t = (k + .5) / 12; if (near(t)) continue;
+        const p = gpt(t), c = COLS[k % COLS.length], a = Math.atan2(p.ny, p.nx) * 180 / Math.PI - 90;
+        const bx = p.x + p.nx * 8, by = p.y + p.ny * 8;
+        s += `<circle class="gl" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="11" fill="${c}" opacity=".5" style="animation-delay:${(-Math.random() * 2).toFixed(2)}s"/>
+          <g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)})">
+            <rect x="-2.2" y="0" width="4.4" height="4" rx="1" fill="#3B2B22"/>
+            <ellipse cx="0" cy="8.5" rx="3.6" ry="5.4" fill="${c}"/>
+            <ellipse cx="-1.2" cy="7" rx="1.1" ry="2" fill="#fff" opacity=".7"/>
+          </g>`;
+      }
+    }
+    return `<svg class="garland" viewBox="0 0 400 60" aria-hidden="true">${s}</svg>`;
+  }
+
+  function memHTML(p, i, st, xPct, len, dd) {
+    const t = (xPct * 4 + 10) / 420, y = gpt(t).y * .25;   // 400 svg units = 100cqw
+    const cap = esc(fill(p.caption || ''));
+    const r = 1.6 + (i * 37 % 10) / 5, side = i % 2 ? 1 : -1;
+    const bowSvg = (c1, c2) => `<svg class="clip bowc" viewBox="-50 -28 100 64" aria-hidden="true">${bow(c1, c2)}</svg>`;
+    const clip = {
+      polaroid: '<span class="clip pin"></span>', stamp: '<span class="clip pin"></span>', film: '<span class="clip pin"></span>',
+      ornament: '<span class="clip cap"></span>', heart: bowSvg('#F04B60', '#A10E24'), tag: bowSvg('#F04B60', '#A10E24')
+    }[st];
+    const inner = {
+      polaroid: `<div class="frame"><div class="mph">${EMPTY}</div><p class="lbl">${cap}</p></div>`,
+      ornament: `<div class="frame"><div class="mph">${EMPTY}</div></div><p class="lbl out">${cap}</p>`,
+      stamp: `<div class="frame"><div class="mph">${EMPTY}</div><p class="lbl">${cap}</p></div>`,
+      heart: `<div class="frame"><div class="mph">${EMPTY}</div></div><p class="lbl out">${cap}</p>`,
+      film: `<div class="frame"><div class="mph">${EMPTY}</div><p class="lbl">♡ ${cap}</p></div>`,
+      tag: `<div class="frame"><div class="mph">${EMPTY}</div><p class="lbl">${cap}</p></div>`
+    }[st];
+    const vars = `--x:${xPct}%;--y:${y.toFixed(2)}cqw;--len:${len}cqw;--w:${WIDTH[st]}cqw;--r1:${(side * r).toFixed(1)}deg;--r2:${(-side * r * .6).toFixed(1)}deg;--sd:${(3.4 + (i % 3) * .5).toFixed(1)}s;--dd:${dd.toFixed(2)}s`;
+    return `<div class="mem m-${st}" data-i="${i}" role="button" tabindex="0" aria-label="Photo ${i + 1}: ${cap}. Tap to open." style="${vars}"><span class="str"></span><div class="mem-in">${clip}${inner}</div></div>`;
+  }
+
   (function buildWall() {
     if (!PHOTOS.length) {
-      wallIn.innerHTML = '<p class="sub" style="margin:auto">(add photos in the CONFIG to fill this wall ♡)</p>';
+      mwall.innerHTML = '<p class="sub" style="text-align:center;margin-top:30%">(add photos in the CONFIG to fill this wall ♡)</p>';
       return;
     }
-    PHOTOS.forEach((p, i) => {
-      const h = document.createElement('div');
-      h.className = 'hang';
-      h.setAttribute('role', 'button'); h.tabIndex = 0;
-      h.setAttribute('aria-label', `Photo ${i + 1}: ${fill(p.caption || '')}. Tap to flip.`);
-      h.style.setProperty('--r1', (i % 2 ? 2.5 : -2.5) + 'deg');
-      h.style.setProperty('--r2', (i % 2 ? -1.5 : 1.5) + 'deg');
-      h.innerHTML = `<span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_D}" fill="${i % 2 ? '#CDB6EE' : '#F48FB6'}" stroke="#fff" stroke-width="1.8"/><ellipse cx="8" cy="9" rx="2" ry="1.4" fill="#fff" opacity=".6"/></svg></span>
-        <div class="card3d">
-          <div class="face front"><div class="ph"><div class="ph-empty">${PLACEHOLDER}your photo here</div></div><div class="cap">${esc(fill(p.caption || ''))}</div></div>
-          <div class="face back">
-            <div class="pc-top"><span class="pc-label">post card</span><span class="stamp">${flowerSVG(pick(['rose', 'tulip', 'peony', 'blossom', 'daisy']))}</span></div>
-            <span class="postmark">${esc(fill(p.place || 'with love'))}<br>♡</span>
-            <p class="pc-note">${esc(fill(p.note || p.caption || ''))}</p>
-            <p class="pc-to">to: ${esc(C.name)} ♡</p>
-          </div>
-        </div>`;
-      loadPhoto($('.ph', h), p.file, fill(p.caption || ''));
-      wallIn.appendChild(h);
+    let html = '';
+    for (let r = 0; r * 2 < PHOTOS.length; r++) {
+      const items = PHOTOS.slice(r * 2, r * 2 + 2);
+      const xs = items.length === 2 ? [27, 73] : [50];
+      const hangTs = xs.map(x => (x * 4 + 10) / 420);
+      html += `<div class="mrow${items.length === 1 ? ' solo' : ''}">${garland(r % 2 ? 'lights' : 'pine', hangTs)}`;
+      items.forEach((p, j) => {
+        const i = r * 2 + j;
+        const st = STYLES.indexOf(p.style) >= 0 ? p.style : STYLES[i % STYLES.length];
+        const len = items.length === 1 ? 5 : ((j + r) % 2 ? 10 : 3);
+        html += memHTML(p, i, st, xs[j], len, .25 + i * .14);
+      });
+      html += '</div>';
+    }
+    mwall.innerHTML = `<div class="mwall-in">${html}<p class="mend">♡ more memories to make ♡</p></div>`;
+    $$('.mem', mwall).forEach((m) => {
+      const p = PHOTOS[+m.dataset.i];
+      loadPhoto($('.mph', m), p.file, fill(p.caption || ''));
     });
-    mdots.innerHTML = PHOTOS.map(() => '<i></i>').join('');
   })();
-  const hangs = () => $$('.hang', wallIn);
-  function wallIndex() {
-    const hs = hangs(); if (!hs.length) return 0;
-    const mid = wall.scrollLeft + wall.clientWidth / 2;
-    let best = 0, bd = Infinity;
-    hs.forEach((h, i) => { const c = h.offsetLeft + h.offsetWidth / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = i; } });
-    return best;
-  }
-  function updateDots() {
-    const idx = wallIndex();
-    $$('i', mdots).forEach((d, i) => { d.classList.toggle('on', i === idx); d.classList.toggle('seen', seen.has(i)); });
-  }
-  function maybeShowLetterBtn() {
-    if (toLetter.hidden && seen.size >= PHOTOS.length) { toLetter.hidden = false; toLetter.classList.add('pop-in'); }
-  }
-  wall.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
-  function onHang(h) {
-    const hs = hangs(), i = hs.indexOf(h);
-    if (i !== wallIndex()) {   // bring it to the middle first
-      wall.scrollTo({ left: h.offsetLeft + h.offsetWidth / 2 - wall.clientWidth / 2, behavior: REDUCED ? 'auto' : 'smooth' });
-      return;
+
+  (function buildDrift() {
+    const COLS = 3, per = Math.max(5, Math.ceil(BG_PHOTOS.length / COLS));
+    const ARS = [.78, 1, .72, .9, 1.18, .82];
+    let k = 0, html = '';
+    for (let c = 0; c < COLS; c++) {
+      const tiles = [];
+      for (let j = 0; j < per; j++) {
+        tiles.push(`<div class="dtile" style="--ar:${ARS[(c * 2 + j) % ARS.length]}" data-f="${BG_PHOTOS.length ? esc(BG_PHOTOS[k++ % BG_PHOTOS.length]) : ''}"></div>`);
+      }
+      html += `<div class="dcol" style="--dur:${[64, 82, 72][c]}s">${tiles.join('')}${tiles.join('')}</div>`;   // twice for a seamless loop
     }
-    h.classList.toggle('flipped');
-    seen.add(i); sfx.soft(); vibrate(8);
-    updateDots();
-    later(maybeShowLetterBtn, 700);
+    $('#drift').innerHTML = html;
+    $$('.dtile', $('#drift')).forEach((d) => { if (d.dataset.f) loadPhoto(d, d.dataset.f, ''); });
+  })();
+
+  (function buildSnow() {
+    let s = '';
+    for (let i = 0; i < 36; i++) {
+      const size = rand(2, 6.5);
+      s += `<i style="--x:${rand(0, 100).toFixed(1)}%;--s:${size.toFixed(1)}px;--o:${rand(.35, .9).toFixed(2)};--d:${rand(7, 15).toFixed(1)}s;--dl:${(-rand(0, 15)).toFixed(1)}s;--b:${size > 5 ? 1 : 0}px"></i>`;
+    }
+    $('#snow').innerHTML = s;
+  })();
+
+  (function drawHolly() {
+    const LEAF = 'M0 0 Q-5 -7 -10 -6 Q-12 -13 -19 -11 Q-23 -18 -30 -14 Q-36 -17 -40 -9 Q-34 -3 -31 -1 Q-25 4 -19 1 Q-13 5 -10 3 Q-4 4 0 0Z';
+    const leaf = (tr, c) => `<g transform="${tr}"><path d="${LEAF}" fill="${c}" stroke="#164D2E" stroke-width="1.3" stroke-linejoin="round"/><path d="M-2 -1 Q-18 -5 -36 -9" stroke="#164D2E" stroke-width="1.1" fill="none"/></g>`;
+    $('#holly').innerHTML = leaf('rotate(-14)', '#2E8B57') + leaf('scale(-1 1) rotate(-32)', '#37A065') + leaf('rotate(68) scale(.8)', '#2B7F50') +
+      `<circle cx="-4" cy="3" r="5.6" fill="url(#gBerry)"/><circle cx="5" cy="4.5" r="5.6" fill="url(#gBerry)"/><circle cx="0.5" cy="-4" r="5.6" fill="url(#gBerry)"/>
+       <circle cx="-5.6" cy="1.4" r="1.6" fill="#fff" opacity=".7"/><circle cx="3.4" cy="2.9" r="1.6" fill="#fff" opacity=".7"/><circle cx="-1.1" cy="-5.6" r="1.6" fill="#fff" opacity=".7"/>`;
+    $('.pv-back .stamp').innerHTML = TREE;
+  })();
+
+  function maybeShowLetterBtn() {
+    if (toLetter.hidden && seen.size >= NEED) { toLetter.hidden = false; toLetter.classList.add('pop-in'); }
   }
-  wallIn.addEventListener('click', (e) => { const h = e.target.closest('.hang'); if (h) onHang(h); });
-  wallIn.addEventListener('keydown', (e) => {
-    const h = e.target.closest('.hang');
-    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onHang(h); }
+
+  /* the big photo view */
+  let pvI = -1, swipeX = null, swiped = false;
+  function openPV(i) {
+    if (!PHOTOS.length) return;
+    const fresh = pvI < 0;
+    pvI = (i + PHOTOS.length) % PHOTOS.length;
+    const p = PHOTOS[pvI];
+    pvCard.classList.remove('flipped');
+    pvPh.classList.remove('has');
+    pvPh.innerHTML = `<span class="ph-empty">${FLAKE}your photo here</span>`;
+    loadPhoto(pvPh, p.file, fill(p.caption || ''));
+    $('.pv-cap', pv).textContent = fill(p.caption || '');
+    $('.postmark', pv).innerHTML = `${esc(fill(p.place || 'with love'))}<br>❄`;
+    $('.pc-note', pv).textContent = fill(p.note || p.caption || '');
+    $('.pc-to', pv).textContent = `to: ${C.name} ♡`;
+    $('#pvHint').textContent = `${pvI + 1} / ${PHOTOS.length} · tap the photo to flip it ♡`;
+    pv.hidden = false;
+    if (!fresh) { pvCard.style.animation = 'none'; void pvCard.offsetWidth; pvCard.style.animation = ''; }
+    if (fresh) pvCard.focus({ preventScroll: true });
+    seen.add(pvI);
+    const m = $(`.mem[data-i="${pvI}"]`, mwall); if (m) m.classList.add('seen');
+    sfx.soft(); vibrate(8);
+  }
+  function closePV() {
+    if (pv.hidden) return;
+    const was = pvI;
+    pv.hidden = true; pvI = -1;
+    later(maybeShowLetterBtn, 350);
+    const m = $(`.mem[data-i="${was}"]`, mwall); if (m) m.focus({ preventScroll: true });
+  }
+  mwall.addEventListener('click', (e) => { const m = e.target.closest('.mem'); if (m) openPV(+m.dataset.i); });
+  mwall.addEventListener('keydown', (e) => {
+    const m = e.target.closest('.mem');
+    if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPV(+m.dataset.i); }
   });
+  pvCard.addEventListener('pointerdown', (e) => { swipeX = e.clientX; swiped = false; });
+  pvCard.addEventListener('pointerup', (e) => {
+    if (swipeX == null) return;
+    const dx = e.clientX - swipeX; swipeX = null;
+    if (Math.abs(dx) > 50) { swiped = true; openPV(pvI + (dx < 0 ? 1 : -1)); }
+  });
+  pvCard.addEventListener('click', () => {
+    if (swiped) { swiped = false; return; }
+    pvCard.classList.toggle('flipped'); sfx.soft(); vibrate(8);
+  });
+  pvCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pvCard.click(); } });
+  pv.addEventListener('click', (e) => { if (e.target === pv) closePV(); });
+  $('#pvClose').addEventListener('click', closePV);
+  $('#pvPrev').addEventListener('click', () => openPV(pvI - 1));
+  $('#pvNext').addEventListener('click', () => openPV(pvI + 1));
+  document.addEventListener('keydown', (e) => {
+    if (pv.hidden) return;
+    if (e.key === 'Escape') closePV();
+    else if (e.key === 'ArrowRight') openPV(pvI + 1);
+    else if (e.key === 'ArrowLeft') openPV(pvI - 1);
+  });
+
+  function resetMemories() {
+    seen.clear();
+    $$('.mem', mwall).forEach(m => m.classList.remove('seen'));
+    pv.hidden = true; pvI = -1;
+    mwall.scrollTop = 0;
+  }
   toLetter.addEventListener('click', next);
   scenes.memories = {
     enter() {
       toLetter.classList.remove('pop-in');
-      toLetter.hidden = !(seen.size >= PHOTOS.length && PHOTOS.length);
-      if (!PHOTOS.length) toLetter.hidden = false;
-      requestAnimationFrame(updateDots);
-      later(() => { if (toLetter.hidden) { toLetter.hidden = false; toLetter.classList.add('pop-in'); } }, 25000);
-    }
+      toLetter.hidden = !(PHOTOS.length === 0 || seen.size >= NEED);
+      mwall.classList.remove('in');
+      if (!REDUCED) { void mwall.offsetWidth; mwall.classList.add('in'); }
+      later(sfx.sparkle, 400);
+      later(() => { if (toLetter.hidden) { toLetter.hidden = false; toLetter.classList.add('pop-in'); } }, 20000);
+    },
+    leave() { pv.hidden = true; pvI = -1; }
   };
 
   /* ========================================================================
@@ -2180,8 +2518,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   }
   $('#replay').addEventListener('click', () => {
     state.picked = []; state.paper = 0; state.tied = false;
-    seen.clear(); $$('.hang', wallIn).forEach(h => h.classList.remove('flipped'));
-    wall.scrollLeft = 0;
+    resetMemories();
     goTo(0);
   });
   scenes.letter = {
