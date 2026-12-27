@@ -25,7 +25,8 @@ const CONFIG = {
   // The big sign on top of the shop
   shopName: "{name}'s Flower Shop",
 
-  // The chalkboard note inside the shop. "\n" = new line
+  // The welcome card. First line = "welcome, her name". Lines starting with ✿
+  // become the "today's special" list. "\n" = new line
   welcomeMessage: "welcome, Oun Neath ♡\n\nthis little shop opened\njust for you today.\n\ntoday's special:\n✿ a bouquet picked by you\n✿ something sweet\n✿ a letter from me",
 
   // The flowers she can pick (up to 8). Each one shows a little tag with
@@ -93,7 +94,7 @@ Thank you for being you. I love you, today and every day after. 💗`,
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
 <style>
 /* ==========================================================================
@@ -389,52 +390,86 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
 .ds-open { background: var(--btn); color: #fff; border: 2px solid #fff; transform: rotateY(180deg); }
 
 /* ==========================================================================
-   6. SCENE 2 — CHALKBOARD WELCOME
+   6. SCENE 2 — WELCOME CARD
    ========================================================================== */
-#s-welcome { justify-content: center; gap: 22px; }
-.bunting { position: absolute; left: 0; right: 0; top: calc(56px + env(safe-area-inset-top)); height: 46px; pointer-events: none; }
-.bunting svg { width: 100%; height: 100%; display: block; }
-.board-hang { position: relative; width: min(100%, 360px); padding-top: 26px; margin-top: 34px; flex: 0 1 auto; min-height: 0; display: flex; }
-.board-bow {   /* big bow on top of the menu board */
-  position: absolute; left: 50%; top: -6px; z-index: 3; width: 96px; translate: -50% 0;
-  filter: drop-shadow(0 4px 4px rgba(150, 80, 160, .25));
-  animation: bowBounce 3s ease-in-out infinite;
+#s-welcome { justify-content: center; gap: 26px; }
+#s-welcome::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(ellipse 95% 62% at 50% 40%, #FFFFFF 0%, #FCF8F6 50%, #F3EAE7 100%);
 }
-@keyframes bowBounce { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scale(1.04); } }
-.board {   /* strawberry-milk menu board */
-  position: relative; width: 100%;
-  min-height: 300px; max-height: 100%;
-  overflow: hidden;
-  padding: 30px 24px 30px;
-  background: linear-gradient(160deg, #C8618F 0%, #A964B6 60%, #9067C2 100%);
-  border: 10px solid #fff;
-  border-radius: 26px;
-  box-shadow: 0 0 0 4px var(--pink), inset 0 0 0 2px rgba(255, 255, 255, .25), 0 16px 30px rgba(150, 80, 160, .3);
-  cursor: pointer;
+#app[data-scene="welcome"] .pdot { color: rgba(169, 70, 108, .2); }
+#app[data-scene="welcome"] .pdot.done { color: #E7A9BF; }
+#app[data-scene="welcome"] .pdot.now { color: #A9466C; }
+.wc-wrap { position: relative; width: min(86%, 340px); flex: none; }
+.wcard {
+  position: relative; text-align: center; cursor: pointer;
+  padding: 50px 24px 46px;
+  background: #FFFCF8 url(tex/paper.png) center / 260px;
+  background-blend-mode: soft-light;
+  border-radius: 6px;
+  box-shadow: 0 1px 1px rgba(60, 30, 40, .06), 0 10px 20px rgba(60, 30, 40, .07), 0 28px 50px rgba(60, 30, 40, .1);
 }
-.board::before {   /* stitched edge */
-  content: ""; position: absolute; inset: 7px; border-radius: 16px;
-  border: 2px dashed rgba(255, 255, 255, .45); pointer-events: none;
+.wcard::before {   /* thin gold double border */
+  content: ""; position: absolute; inset: 11px; border-radius: 3px; pointer-events: none;
+  border: 1px solid rgba(196, 160, 96, .75);
+  box-shadow: 0 0 0 3px #FFFCF8, 0 0 0 4px rgba(196, 160, 96, .4);
 }
-.board::after {   /* soft polka dots */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, .09) 3px, transparent 3.5px);
-  background-size: 26px 26px;
+.wc-kicker { font: 600 10.5px var(--f-body); letter-spacing: .3em; text-transform: uppercase; color: #B08A5A; }
+.wc-hello { font: 400 44px/1 'Great Vibes', cursive; color: #A9466C; margin-top: 12px; padding: 0 8px; }
+.wc-name { font: 400 clamp(46px, 13.5vw, 56px)/1.15 'Great Vibes', cursive; padding: 0 10px; }
+.wc-name span {
+  display: inline-block; padding: 0 6px;
+  background: linear-gradient(100deg, #9C6F27 0%, #D9B86C 22%, #A8792C 40%, #F1D99C 55%, #A8792C 72%, #8E6420 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: goldShine 5s linear infinite;
 }
-.chalk {
-  position: relative; z-index: 1;
-  font: 400 clamp(21px, 6.2vw, 25px)/1.3 var(--f-hand);
-  color: #FFFFFF;
-  text-shadow: 0 1px 0 rgba(110, 40, 100, .35), 0 0 8px rgba(255, 255, 255, .2);
-  white-space: pre-wrap;
-  min-height: 9em;
+@keyframes goldShine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.wc-rule { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+.wc-rule::before, .wc-rule::after { content: ""; height: 1px; width: 58px; background: linear-gradient(90deg, rgba(196, 160, 96, 0), rgba(196, 160, 96, .9)); }
+.wc-rule::after { transform: scaleX(-1); }
+.wc-rule svg { width: 26px; height: 14px; }
+.wc-body p { font: italic 400 20px/1.3 'Cormorant Garamond', Georgia, serif; color: #6B4552; }
+.wc-body p + p { margin-top: 8px; }
+.wc-special { margin-top: 16px; font: 600 10.5px var(--f-body); letter-spacing: .28em; text-transform: uppercase; color: #B08A5A; }
+.wc-list { list-style: none; margin-top: 10px; display: grid; gap: 7px; justify-items: center; }
+.wc-list li { display: flex; align-items: center; gap: 9px; font: 500 19px/1.2 'Cormorant Garamond', Georgia, serif; color: #573240; }
+.wc-list li svg { width: 24px; height: 24px; flex: none; overflow: visible; }
+.wc-spray { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+.wc-tl { left: -46px; top: -56px; width: 156px; }
+.wc-br { right: -42px; bottom: -50px; width: 150px; }
+.wc-f { transform-box: fill-box; transform-origin: center; }
+
+/* the reveal: everything waits, then plays in order (tap to skip) */
+.wa { opacity: 0; }
+#s-welcome.go .wa { animation: wcUp .8s cubic-bezier(.2, .8, .3, 1) var(--d, 0s) both; }
+#s-welcome.go .wc-wrap { animation: wcCard 1s cubic-bezier(.2, .8, .25, 1) both; }
+#s-welcome.go .wc-f { animation: wcBloom 1s var(--ease-pop) var(--d, 0s) both; }
+#s-welcome.go .wa.write { animation: wcWrite 1.3s cubic-bezier(.45, .1, .3, 1) var(--d, 0s) both; }
+@keyframes wcUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes wcCard { from { opacity: 0; transform: translateY(40px) rotate(-2deg) scale(.96); } }
+@keyframes wcBloom { from { opacity: 0; transform: scale(.1) rotate(-50deg); } }
+@keyframes wcWrite { from { opacity: 1; clip-path: inset(-20% 100% -20% 0); } to { opacity: 1; clip-path: inset(-20% -5% -20% 0); } }
+#s-welcome.done .wa, #s-welcome.done .wc-wrap, #s-welcome.done .wc-f { animation: none; opacity: 1; clip-path: none; transform: none; }
+#s-welcome:not(.go):not(.done) .wc-f { opacity: 0; }
+
+/* drifting petals */
+.wc-petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.wc-petals i {
+  position: absolute; top: -30px; left: var(--x);
+  animation: wcFall var(--t) linear var(--dl) infinite;
 }
-.chalk .cur { display: inline-block; width: 2px; height: 1em; background: #F8F4EC; vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.doodle { position: absolute; opacity: .7; pointer-events: none; z-index: 1; }
-.doodle.d1 { right: 12px; bottom: 10px; width: 66px; }
-.doodle.d2 { right: 16px; top: 14px; width: 34px; }
-.board-ledge { position: absolute; left: 10%; right: 10%; bottom: -12px; height: 8px; }
+.wc-petals i b {
+  display: block; width: var(--s); height: calc(var(--s) * 1.25);
+  border-radius: 0 100% 0 100%;
+  background: radial-gradient(circle at 30% 30%, #FFF0F3, #F6B3C4 55%, #E5869F);
+  box-shadow: inset -1px -2px 3px rgba(160, 50, 80, .25);
+  opacity: .85;
+  animation: wcTumble calc(var(--t) / 3) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes wcFall { to { translate: var(--dx) calc(100vh + 60px); } }
+@keyframes wcTumble { from { transform: rotate3d(1, .4, .2, -50deg) rotate(0deg); } to { transform: rotate3d(.3, 1, .4, 60deg) rotate(160deg); } }
+#s-welcome:not(.on) .wc-petals i, #s-welcome:not(.on) .wc-petals b { animation-play-state: paused; }
 
 /* ==========================================================================
    7. BOUQUET (shared by pick + wrap) — real flowers, florist paper, satin ribbon
@@ -953,8 +988,14 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   .fcard svg { width: 48px; height: 48px; }
   .fcard { padding: 6px 4px 7px; }
   .fn-reason { font-size: 17px; }
-  .board { min-height: 0; padding: 18px 18px 22px; }
-  .chalk { min-height: 7em; font-size: 20px; }
+  .wcard { padding: 40px 20px 34px; }
+  .wc-hello { font-size: 36px; margin-top: 6px; }
+  .wc-name { font-size: 42px; }
+  .wc-body p { font-size: 17.5px; }
+  .wc-list li { font-size: 17px; }
+  .wc-list { gap: 4px; }
+  .wc-tl { width: 118px; left: -36px; top: -44px; }
+  .wc-br { width: 112px; right: -32px; bottom: -38px; }
   .btn { padding: 12px 24px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -996,22 +1037,21 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
     <p class="hint" id="shopHint">tap the sign on the door 🌸</p>
   </section>
 
-  <!-- 2. CHALKBOARD WELCOME -->
+  <!-- 2. WELCOME CARD -->
   <section class="scene" id="s-welcome" data-name="welcome" aria-label="Welcome">
-    <div class="bunting" id="bunting" aria-hidden="true"></div>
-    <div class="board-hang">
-      <svg class="board-bow bow-svg" viewBox="-50 -30 100 60" aria-hidden="true"></svg>
-      <div class="board" id="board" role="button" tabindex="0" aria-label="Welcome note">
-        <div class="chalk" id="chalk" aria-live="polite"></div>
-        <svg class="doodle d1" viewBox="0 0 66 60" aria-hidden="true" fill="none" stroke="#F8F4EC" stroke-width="2" stroke-linecap="round">
-          <path d="M33 58 C33 44 34 36 33 26"/><path d="M33 44 C26 40 22 42 20 46 C26 48 30 47 33 44"/>
-          <circle cx="33" cy="18" r="5"/><path d="M33 13 C30 4 36 4 33 13 M38 18 C47 15 47 21 38 18 M33 23 C36 32 30 32 33 23 M28 18 C19 21 19 15 28 18"/>
-          <path d="M8 52 l4 -4 M12 52 l-4 -4" /><path d="M54 44 l5 0 M56.5 41.5 l0 5"/>
-        </svg>
-        <svg class="doodle d2" viewBox="0 0 34 30" aria-hidden="true" fill="none" stroke="#F8F4EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 27 C5 19 2 13 4 8 C6 3 13 2 17 8 C21 2 28 3 30 8 C32 13 29 19 17 27Z"/>
-        </svg>
-      </div>
+    <div class="wc-petals" id="wcPetals" aria-hidden="true"></div>
+    <div class="wc-wrap">
+      <svg class="wc-spray wc-tl" id="wcTL" viewBox="-70 -60 140 120" aria-hidden="true"></svg>
+      <article class="wcard" id="board" role="button" tabindex="0" aria-label="Welcome note">
+        <p class="wc-kicker wa" style="--d:.5s">a little flower shop</p>
+        <h2 class="wc-hello wa write" id="wcHello" style="--d:.9s"></h2>
+        <p class="wc-name wa write" style="--d:1.7s"><span id="wcName"></span></p>
+        <div class="wc-rule wa" style="--d:2.7s"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3 1.6-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="#C4A060" stroke-width="1.6"/></svg></div>
+        <div class="wc-body" id="wcBody"></div>
+        <p class="wc-special wa" id="wcSpecial"></p>
+        <ul class="wc-list" id="wcList"></ul>
+      </article>
+      <svg class="wc-spray wc-br" id="wcBR" viewBox="-66 -56 132 112" aria-hidden="true"></svg>
     </div>
     <button class="btn" id="welcomeNext" type="button" hidden>let's pick flowers 💐</button>
   </section>
@@ -1621,55 +1661,89 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   });
 
   /* ========================================================================
-     SCENE 2 — CHALKBOARD
+     SCENE 2 — WELCOME CARD
      ======================================================================== */
-  (function drawBunting() {
-    const cols = ['#F4ACC4', '#FFFFFF', '#CDB6EE', '#F7C3D7', '#E6D8FA', '#FFFFFF', '#F4ACC4', '#CDB6EE', '#F7C3D7'];
-    let s = '<svg viewBox="0 0 360 46" preserveAspectRatio="none"><path d="M-4 6 Q180 34 364 6" fill="none" stroke="#B89BE3" stroke-width="1.6"/>';
-    cols.forEach((c, i) => {
-      const t = (i + .5) / cols.length, x = 360 * t, y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 34 + t * t * 6;
-      s += `<path d="M${x - 13} ${y} L${x + 13} ${y} L${x} ${y + 24}Z" fill="${c}" stroke="rgba(150,80,160,.12)"/>` +
-        `<circle cx="${x}" cy="${y + 9}" r="2.4" fill="${c === '#FFFFFF' ? '#F4ACC4' : '#fff'}"/>`;
-    });
-    $('#bunting').innerHTML = s + '</svg>';
-  })();
-
-  const chalk = $('#chalk'), welcomeNext = $('#welcomeNext');
-  let typing = null;
-  function finishTyping() {
-    if (!typing) return;
-    clearTimeout(typing.timer);
-    chalk.textContent = typing.text;
-    chalk.insertAdjacentHTML('beforeend', '<span class="cur"></span>');
-    typing = null;
-    showWelcomeBtn();
+  const wcScene = $('#s-welcome'), welcomeNext = $('#welcomeNext');
+  /** turns the CONFIG welcome text into: greeting, name, paragraphs, "today's special" + list */
+  function parseWelcome(text) {
+    const lines = String(text).split('\n');
+    let i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    const first = (lines[i++] || '').trim();
+    let hello = first, name = '';
+    const c = first.indexOf(',');
+    if (c > 0) { hello = first.slice(0, c + 1); name = first.slice(c + 1).replace(/[♡♥❤💗]/g, '').trim(); }
+    hello = hello.charAt(0).toUpperCase() + hello.slice(1);
+    const body = [], list = [];
+    let special = '', para = [];
+    const BUL = /^[✿•\-*❀♡]\s*/;
+    for (; i < lines.length; i++) {
+      const l = lines[i].trim();
+      if (!l) { if (para.length) { body.push(para); para = []; } continue; }
+      if (BUL.test(l)) { list.push(l.replace(BUL, '')); continue; }
+      if (/:$/.test(l) && !special) { if (para.length) { body.push(para); para = []; } special = l.replace(/:$/, ''); continue; }
+      para.push(l);
+    }
+    if (para.length) body.push(para);
+    return { hello, name: name || C.name, body, special, list };
+  }
+  let wcEnd = 4;
+  function fillWelcome() {
+    const w = parseWelcome(fill(C.welcomeMessage));
+    $('#wcHello').textContent = w.hello;
+    $('#wcName').textContent = w.name;
+    let d = 3;
+    $('#wcBody').innerHTML = w.body.map(p => { const h = `<p class="wa" style="--d:${d.toFixed(2)}s">${p.map(esc).join('<br>')}</p>`; d += .4; return h; }).join('');
+    const sp = $('#wcSpecial');
+    sp.hidden = !w.special; sp.textContent = w.special; sp.style.setProperty('--d', (d + .1).toFixed(2) + 's');
+    if (w.special) d += .5;
+    const ICONS = ['rose', 'peony', 'blossom', 'daisy', 'tulip', 'sunflower'];
+    $('#wcList').innerHTML = w.list.map((t, k) => {
+      const h = `<li class="wa" style="--d:${d.toFixed(2)}s"><svg viewBox="-27 -27 54 54" aria-hidden="true">${REAL[ICONS[k % ICONS.length]]}</svg>${esc(t)}</li>`;
+      d += .32; return h;
+    }).join('');
+    wcEnd = d + .6;
+  }
+  let wcBuilt = false;
+  function buildWelcomeArt() {
+    if (wcBuilt) return; wcBuilt = true;
+    const fl = (type, x, y, s, r, dd) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g class="wc-f" style="--d:${dd}s">${REAL[type]}</g></g>`;
+    const greens = (cx, cy, angles, sc) => angles.map((a, i) => i % 3 === 1 ? gEuc(cx, cy, a, sc * 1.05) : gLeaf(cx, cy, a, sc, i % 2 ? 'rfLeaf2' : 'rfLeaf')).join('');
+    $('#wcTL').innerHTML = `<g filter="url(#rfSoft)">${greens(-24, -6, [-150, -120, -95, -70, -40, -10, 20, 50, 80, 110, 140, 175], 1.15)}` +
+      `${gGyp(-62, 6, -70, 1, 31)}${gGyp(16, -40, 20, 1, 32)}${gGyp(-30, 34, 200, .9, 33)}</g>` +
+      fl('blossom', -52, 16, .62, -20, .4) + fl('tulip', 22, -26, .6, 35, .5) + fl('peony', -20, -12, .98, 0, .1) + fl('rose', 12, 12, .76, 15, .25);
+    $('#wcBR').innerHTML = `<g filter="url(#rfSoft)">${greens(26, 10, [-170, -140, -110, -80, -50, -20, 10, 40, 70, 100, 130, 160], 1.1)}` +
+      `${gGyp(58, -20, 60, 1, 41)}${gGyp(-12, 36, 230, .95, 42)}${gGyp(0, -26, -30, .9, 43)}</g>` +
+      fl('daisy', -8, 26, .6, 10, .45) + fl('blossom', 52, -16, .54, 30, .55) + fl('peony', -14, -14, .62, 0, .6) + fl('rose', 24, 8, .9, -10, .3);
+    const r = srand(77);
+    let p = '';
+    for (let i = 0; i < 12; i++) {
+      p += `<i style="--x:${(r() * 100).toFixed(1)}%;--t:${(11 + r() * 9).toFixed(1)}s;--dl:${(-r() * 20).toFixed(1)}s;--dx:${((r() - .5) * 120).toFixed(0)}px;--s:${(10 + r() * 8).toFixed(0)}px"><b></b></i>`;
+    }
+    $('#wcPetals').innerHTML = p;
   }
   function showWelcomeBtn() {
     if (!welcomeNext.hidden) return;
     welcomeNext.hidden = false; welcomeNext.classList.add('pop-in');
   }
+  function finishTyping() {   // tap the card: show everything at once
+    if (wcScene.classList.contains('done')) return;
+    wcScene.classList.add('done');
+    showWelcomeBtn();
+  }
   scenes.welcome = {
     enter() {
-      const text = fill(C.welcomeMessage);
-      chalk.textContent = '';
-      welcomeNext.hidden = true;
-      const chars = graphemes(text);
-      const node = document.createTextNode(''), cur = document.createElement('span');
-      cur.className = 'cur';
-      chalk.append(node, cur);
-      typing = { text, timer: 0 };
-      let i = 0;
-      const step = () => {
-        if (!typing) return;
-        if (i >= chars.length) { typing = null; later(showWelcomeBtn, 300); return; }
-        const ch = chars[i++];
-        node.data += ch;
-        typing.timer = later(step, ch === '\n' ? 260 : (/[.,!?♡]/.test(ch) ? 180 : rand(38, 70)));
-      };
-      typing.timer = later(step, REDUCED ? 0 : 700);
-      if (REDUCED) finishTyping();
-    },
-    leave() { if (typing) { clearTimeout(typing.timer); typing = null; } }
+      buildWelcomeArt();
+      fillWelcome();
+      welcomeNext.hidden = true; welcomeNext.classList.remove('pop-in');
+      wcScene.classList.remove('go', 'done');
+      if (REDUCED) { finishTyping(); return; }
+      void wcScene.offsetWidth;
+      wcScene.classList.add('go');
+      later(() => sfx.chime(), 1700);
+      later(() => sfx.sparkle(), 2900);
+      later(() => { wcScene.classList.add('done'); showWelcomeBtn(); }, wcEnd * 1000 + 300);
+    }
   };
   $('#board').addEventListener('click', finishTyping);
   $('#board').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finishTyping(); } });
