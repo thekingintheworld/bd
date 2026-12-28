@@ -326,16 +326,29 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
    5. SCENE 1 — SHOP FRONT
    ========================================================================== */
 #s-shop { justify-content: space-between; }
-.shop-head { text-align: center; flex: none; }
-.kicker { font: 600 13px var(--f-round); letter-spacing: .18em; text-transform: uppercase; color: var(--grape); }
-.shop-title {
-  font: 700 clamp(31px, 9.4vw, 42px)/1.02 var(--f-hand); color: var(--berry); margin-top: 4px;
-  text-shadow: 2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 0 4px 0 #DCC8F5;
+#s-shop::before {   /* soft dusk, with out-of-focus street lights */
+  content: ""; position: absolute; inset: -20px; z-index: -1; filter: blur(1.5px);
+  background:
+    radial-gradient(circle at 9% 14%, rgba(255, 232, 196, .55) 0 13px, rgba(255, 232, 196, 0) 16px),
+    radial-gradient(circle at 22% 6%, rgba(255, 214, 222, .45) 0 9px, rgba(255, 214, 222, 0) 12px),
+    radial-gradient(circle at 84% 11%, rgba(255, 232, 196, .5) 0 17px, rgba(255, 232, 196, 0) 21px),
+    radial-gradient(circle at 70% 24%, rgba(255, 240, 220, .38) 0 8px, rgba(255, 240, 220, 0) 11px),
+    radial-gradient(circle at 94% 30%, rgba(255, 210, 220, .4) 0 11px, rgba(255, 210, 220, 0) 14px),
+    radial-gradient(circle at 4% 34%, rgba(255, 226, 200, .42) 0 10px, rgba(255, 226, 200, 0) 13px),
+    radial-gradient(circle at 40% 3%, rgba(255, 236, 210, .4) 0 7px, rgba(255, 236, 210, 0) 10px),
+    radial-gradient(ellipse 70% 30% at 50% 100%, rgba(255, 226, 190, .55), rgba(255, 226, 190, 0)),
+    linear-gradient(180deg, #CBB6CF 0%, #DFC8D4 30%, #EFD6D3 60%, #F2E0D8 100%);
 }
+#app[data-scene="shop"] .pdot { color: rgba(255, 255, 255, .45); }
+#app[data-scene="shop"] .pdot.now { color: #A9466C; }
+.shop-head { text-align: center; flex: none; }
+.kicker { font: 600 12.5px 'Cormorant Garamond', Georgia, serif; letter-spacing: .34em; text-transform: uppercase; color: #7E4E63; }
+.shop-title { font: 400 clamp(38px, 11.2vw, 50px)/1.02 'Great Vibes', cursive; color: #8E3A5E; margin-top: 8px; text-shadow: 0 2px 16px rgba(255, 255, 255, .6); }
+#s-shop .hint { font: italic 500 18px 'Cormorant Garamond', Georgia, serif; color: #6E4458; }
 .storefront {
   position: relative;
   flex: none;
-  height: min(58dvh, calc((100vw - 40px) * 1.1667), 466px);
+  height: min(60dvh, calc((100vw - 18px) * 1.1667), 500px);
   aspect-ratio: 360 / 420;
   container-type: inline-size;
   transform-origin: 74% 66%;
@@ -343,34 +356,34 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
 }
 .storefront svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .storefront.zoom { transform: scale(3.2); opacity: 0; }
-.glass { fill: #E7E0F9; transition: fill 1s ease; }
-.glow { opacity: 0; transition: opacity 1.2s ease; }
-.storefront.lit .glass { fill: #FFF1D9; }
+.glass { opacity: .5; transition: opacity 1.1s ease; }
+.glow { opacity: .25; transition: opacity 1.2s ease; }
+.storefront.lit .glass { opacity: 0; }
 .storefront.lit .glow { opacity: 1; }
-.bulb { opacity: .45; transition: opacity .5s; }
+.bulb { opacity: .55; transition: opacity .5s; }
 .storefront.lit .bulb { opacity: 1; animation: bulbTw 1.6s ease-in-out infinite; }
 .storefront.lit .bulb:nth-child(2n) { animation-delay: -.8s; }
 .storefront.lit .bulb:nth-child(3n) { animation-delay: -.4s; }
-@keyframes bulbTw { 50% { opacity: .55; } }
+@keyframes bulbTw { 50% { opacity: .75; } }
 .door { transform-box: fill-box; transform-origin: left center; transition: transform 1.1s cubic-bezier(.5, 0, .3, 1); }
 .storefront.open .door { transform: scaleX(.14); }
 .bell { transform-box: fill-box; transform-origin: 50% 0; }
 .bell.ring { animation: ring .9s ease-in-out; }
 @keyframes ring { 20% { transform: rotate(24deg); } 40% { transform: rotate(-20deg); } 60% { transform: rotate(14deg); } 80% { transform: rotate(-8deg); } }
-.sign-name { font: 600 25px var(--f-round); fill: var(--berry); }
-.sign-sub { font: 800 9.5px var(--f-body); letter-spacing: .12em; fill: var(--violet); }
-.glass-text { font: 700 15px var(--f-hand); fill: var(--rose); }
+.sign-name { font: 400 25px 'Great Vibes', cursive; }
+.sign-sub { font: 600 7px 'Cormorant Garamond', Georgia, serif; letter-spacing: .5em; }
+.glass-text { font: 400 19px 'Great Vibes', cursive; }
 
 .door-sign {
   position: absolute;
-  left: 63.9%; top: 57.6%; width: 21.2%; height: 8.6%;
+  left: 67.4%; top: 56.2%; width: 13.4%; height: 6.4%;
   perspective: 500px;
   transform-origin: 50% -40%;
   animation: signSwing 3s ease-in-out infinite;
 }
 .door-sign::after {   /* "tap me" ring */
-  content: ""; position: absolute; inset: -6px; border-radius: 12px;
-  border: 2.5px solid var(--berry); opacity: 0;
+  content: ""; position: absolute; inset: -6px; border-radius: 8px;
+  border: 2px solid #F6DFA6; opacity: 0;
   animation: tapRing 2s ease-out infinite 1s;
 }
 .door-sign.flipped::after, .door-sign.flipped { animation: none; }
@@ -382,12 +395,13 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
 .ds-face {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 8px;
+  border-radius: 2px;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  font: 600 4.3cqw var(--f-round); letter-spacing: .08em; text-transform: uppercase;
+  font: 700 2.3cqw 'Cormorant Garamond', Georgia, serif; letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 2px 5px rgba(40, 10, 20, .35);
 }
-.ds-closed { background: #fff; color: var(--grape); border: 2px solid var(--lavender); box-shadow: inset 0 0 0 2px #F4ECFD; }
-.ds-open { background: var(--btn); color: #fff; border: 2px solid #fff; transform: rotateY(180deg); }
+.ds-closed { background: linear-gradient(#FFFBF6, #F1E6DC); color: #6E2E4B; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 2.5px #D9BE86, 0 2px 5px rgba(40, 10, 20, .35); }
+.ds-open { background: linear-gradient(#874062, #5A223C); color: #F3D78E; box-shadow: inset 0 0 0 1.5px #5A223C, inset 0 0 0 2.5px #D9BE86, 0 2px 5px rgba(40, 10, 20, .35); transform: rotateY(180deg); }
 
 /* ==========================================================================
    6. SCENE 2 — WELCOME CARD
@@ -1079,16 +1093,16 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
   <!-- 1. SHOP FRONT -->
   <section class="scene" id="s-shop" data-name="shop" aria-label="The flower shop">
     <div class="shop-head">
-      <p class="kicker">✿ open today only ✿</p>
+      <p class="kicker">open today only</p>
       <h1 class="shop-title">a little flower shop<br>just for you</h1>
     </div>
     <div class="storefront" id="storefront">
       <!-- the shop drawing is added by the script -->
       <button class="door-sign" id="doorSign" type="button" aria-label="Flip the sign to open the shop">
-        <span class="ds-inner"><span class="ds-face ds-closed">closed</span><span class="ds-face ds-open">open ♡</span></span>
+        <span class="ds-inner"><span class="ds-face ds-closed">closed</span><span class="ds-face ds-open">open</span></span>
       </button>
     </div>
-    <p class="hint" id="shopHint">tap the sign on the door 🌸</p>
+    <p class="hint" id="shopHint">tap the sign on the door</p>
   </section>
 
   <!-- 2. WELCOME CARD -->
@@ -1591,106 +1605,234 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
      SCENE 1 — SHOP FRONT
      ======================================================================== */
   const storefront = $('#storefront'), doorSign = $('#doorSign');
-  (function drawShop() {
-    const box = (x, type, s) => `<g transform="translate(${x} 292) scale(${s || .42})">${FLOWERS[type].head}</g>`;
-    let scallops = '';
-    for (let i = 0; i < 10; i++) scallops += `<path d="M${40 + 28 * i} 136 a14 14 0 0 0 28 0Z" fill="${i % 2 ? '#fff' : '#F4ACC4'}"/>`;
-    let bulbs = '';   // a string of little heart lights along the roof
-    const BULB_COLS = ['#F48FB6', '#C9A7F0', '#FFD98A', '#F7B3CF', '#B79BEA'];
-    for (let i = 0; i < 13; i++) {
-      const t = (i + .5) / 13, x = 24 + 312 * t, y = (1 - t) * (1 - t) * 86 + 2 * (1 - t) * t * 102 + t * t * 86 + 6;
-      bulbs += heart(x, y, .42, BULB_COLS[i % BULB_COLS.length], 'class="bulb"');
+  function drawShop() {   // called once the real flowers are defined (see below)
+    const f1 = (n) => (+n).toFixed(1), f3 = (n) => (+n).toFixed(3);
+    const at = (x, y, s, r, inner) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${f3(s)})">${inner}</g>`;
+
+    /** a fresh bunch of one kind of flower, standing in a bucket or jar */
+    const bunch = (x, y, type, n, s, spread, seed, leaves = 3) => {
+      const r = srand(seed), items = [];
+      let g = '';
+      for (let k = 0; k < leaves; k++) {
+        const u = leaves === 1 ? 0 : k / (leaves - 1) - .5;
+        g += gLeaf(f1(x + u * spread * 1.6), f1(y + 2), f1(u * 84 + (r() - .5) * 14), f3(s * 1.25), k % 2 ? 'rfLeaf2' : 'rfLeaf');
+      }
+      for (let k = 0; k < n; k++) {
+        const u = n === 1 ? 0 : k / (n - 1) - .5;
+        items.push({ x: x + u * spread * 2 + (r() - .5) * 3, y: y - 5 - r() * 6 - (1 - Math.abs(u) * 2) * 5, s: s * (.88 + r() * .24), rot: (r() - .5) * 50 });
+      }
+      items.sort((a, b) => a.y - b.y).forEach(o => { g += at(o.x, o.y, o.s, o.rot, REAL[type]); });
+      return g;
+    };
+    /** galvanised zinc florist bucket; the flowers go in between rim and body */
+    const bucket = (x, base, w, h, inner) => {
+      const tw = w / 2, bw = w * .4, top = base - h;
+      const band = (y, k) => { const hw = tw - (tw - bw) * k; return `M${f1(x - hw)} ${f1(y)} Q${f1(x)} ${f1(y + 2.4)} ${f1(x + hw)} ${f1(y)}`; };
+      return `<ellipse cx="${x}" cy="${base + 1}" rx="${f1(tw * 1.25)}" ry="3.2" fill="url(#sfSh)"/>
+        <ellipse cx="${x}" cy="${top}" rx="${tw}" ry="2.6" fill="#3F4448"/>${inner}
+        <path d="M${f1(x - tw)} ${top} L${f1(x - bw)} ${base} Q${x} ${f1(base + 2.4)} ${f1(x + bw)} ${base} L${f1(x + tw)} ${top} Q${x} ${f1(top + 2.6)} ${f1(x - tw)} ${top}Z" fill="url(#sfZinc)"/>
+        <path d="${band(top + h * .3, .3)}" stroke="#6B7378" stroke-width=".9" fill="none" opacity=".55"/><path d="${band(top + h * .3 + .9, .3)}" stroke="#fff" stroke-width=".5" fill="none" opacity=".6"/>
+        <path d="${band(top + h * .74, .74)}" stroke="#6B7378" stroke-width=".9" fill="none" opacity=".55"/><path d="${band(top + h * .74 + .9, .74)}" stroke="#fff" stroke-width=".5" fill="none" opacity=".6"/>
+        <path d="M${f1(x - tw)} ${top} Q${x} ${f1(top + 2.6)} ${f1(x + tw)} ${top}" stroke="#F5F7F8" stroke-width="1.3" fill="none"/>`;
+    };
+    /** a clear glass jar of flowers on the shelf inside */
+    const jar = (x, base, type, n, s, seed) => {
+      const r = srand(seed);
+      let stems = '';
+      for (let k = 0; k < n; k++) stems += `<path d="M${f1(x + (r() - .5) * 4)} ${base - 2} L${f1(x + (k - (n - 1) / 2) * 5)} ${base - 16}" stroke="#6E8F5A" stroke-width=".7"/>`;
+      return stems + bunch(x, base - 15, type, n, s, 5, seed, 0) +
+        `<rect x="${x - 6}" y="${base - 15}" width="12" height="15" rx="2.6" fill="#FFFFFF" fill-opacity=".2" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>
+        <rect x="${x - 5.4}" y="${base - 9}" width="10.8" height="8.4" rx="2" fill="#B9D2C2" opacity=".25"/>
+        <path d="M${x - 4} ${base - 13} V${base - 3}" stroke="#fff" stroke-width=".8" opacity=".6"/>`;
+    };
+    /** a fluted pilaster with a capital and a plinth */
+    const pilaster = (x0, x1) => `<rect x="${x0}" y="120" width="${x1 - x0}" height="274" fill="url(#sfPil)"/>
+      <path d="M${x0 + 4} 172 V376 M${x1 - 4} 172 V376" stroke="#B57A8E" stroke-width=".7" opacity=".5"/>
+      <path d="M${x0 + 4.8} 172 V376 M${x1 - 3.2} 172 V376" stroke="#fff" stroke-width=".5" opacity=".5"/>
+      <rect x="${x0 - 2}" y="160" width="${x1 - x0 + 4}" height="5" fill="#F2E4E3"/><rect x="${x0 - 1}" y="165" width="${x1 - x0 + 2}" height="4" fill="#D9AFBC"/>
+      <rect x="${x0 - 2}" y="380" width="${x1 - x0 + 4}" height="14" fill="url(#sfPil)"/><rect x="${x0 - 2}" y="380" width="${x1 - x0 + 4}" height="1.6" fill="#fff" opacity=".6"/>`;
+
+    // striped canvas awning
+    let awn = '', val = '';
+    const NS = 12;
+    for (let i = 0; i < NS; i++) {
+      const tx0 = 24 + i * 312 / NS, tx1 = 24 + (i + 1) * 312 / NS, bx0 = 12 + i * 336 / NS, bx1 = 12 + (i + 1) * 336 / NS;
+      const c = i % 2 ? '#FBF4EF' : '#E7AFC0';
+      awn += `<path d="M${f1(tx0)} 120 L${f1(tx1)} 120 L${f1(bx1)} 148 L${f1(bx0)} 148Z" fill="${c}"/>`;
+      val += `<path d="M${f1(bx0)} 148 L${f1(bx1)} 148 L${f1(bx1)} 152 Q${f1((bx0 + bx1) / 2)} 162 ${f1(bx0)} 152Z" fill="${c}"/>`;
     }
+    // warm string lights under the awning
+    let bulbs = '';
+    for (let i = 0; i < 12; i++) {
+      const t = (i + .5) / 12, x = 16 + 328 * t, y = 160 + 4 * t * (1 - t) * 8;
+      bulbs += `<g class="bulb"><circle cx="${f1(x)}" cy="${f1(y + 3)}" r="7" fill="url(#sfBulbGlow)"/><path d="M${f1(x)} ${f1(y - 1)} v2" stroke="#6B5A4E" stroke-width="1.2"/><ellipse cx="${f1(x)}" cy="${f1(y + 3)}" rx="1.7" ry="2.3" fill="#FFF1C9"/></g>`;
+    }
+
     const svg = `
 <svg viewBox="0 0 360 420" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="stripe" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="14" height="40" fill="#F4ACC4"/><rect x="14" width="14" height="40" fill="#fff"/></pattern>
-    <radialGradient id="glowG"><stop offset="0" stop-color="#FFE2C4" stop-opacity=".9"/><stop offset="1" stop-color="#FFE2C4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sfFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <linearGradient id="sfFadeX" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="sfMaskTop" maskUnits="userSpaceOnUse" x="0" y="-10" width="360" height="420"><rect x="0" y="-10" width="360" height="420" fill="url(#sfFade)"/></mask>
+    <mask id="sfMaskX" maskUnits="userSpaceOnUse" x="-30" y="380" width="420" height="50"><rect x="-30" y="380" width="420" height="50" fill="url(#sfFadeX)"/></mask>
+    <linearGradient id="sfPlaster" x1="0" x2="1"><stop offset="0" stop-color="#E9DCD3"/><stop offset=".4" stop-color="#F6EEE8"/><stop offset="1" stop-color="#E6D7CD"/></linearGradient>
+    <linearGradient id="sfPaint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CF95A8"/><stop offset=".5" stop-color="#DBA6B6"/><stop offset="1" stop-color="#C98DA0"/></linearGradient>
+    <linearGradient id="sfPil" x1="0" x2="1"><stop offset="0" stop-color="#C9899D"/><stop offset=".3" stop-color="#EBC1CD"/><stop offset=".55" stop-color="#E2B0BF"/><stop offset="1" stop-color="#B9788D"/></linearGradient>
+    <linearGradient id="sfFascia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#874062"/><stop offset=".5" stop-color="#6E2E4B"/><stop offset="1" stop-color="#5A223C"/></linearGradient>
+    <linearGradient id="sfGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BF"/><stop offset=".45" stop-color="#E7BE62"/><stop offset=".7" stop-color="#B98A2E"/><stop offset="1" stop-color="#F0D38A"/></linearGradient>
+    <linearGradient id="sfFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFBF8"/><stop offset=".6" stop-color="#F3E7E1"/><stop offset="1" stop-color="#DCC7BF"/></linearGradient>
+    <linearGradient id="sfShopIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2D6B8"/><stop offset=".6" stop-color="#EBC7A6"/><stop offset="1" stop-color="#C99877"/></linearGradient>
+    <radialGradient id="sfLamp" cx=".5" cy=".18" r=".9"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".9"/><stop offset=".5" stop-color="#FFE3B0" stop-opacity=".25"/><stop offset="1" stop-color="#FFE3B0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sfShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2C3A3"/><stop offset=".4" stop-color="#B98D69"/><stop offset="1" stop-color="#8A6248"/></linearGradient>
+    <linearGradient id="sfReflect" x1="0" y1="0" x2="1" y2="1"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".26" stop-color="#fff" stop-opacity=".32"/><stop offset=".34" stop-color="#fff" stop-opacity=".06"/><stop offset=".4" stop-color="#fff" stop-opacity=".2"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".14"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sfZinc" x1="0" x2="1"><stop offset="0" stop-color="#848B91"/><stop offset=".28" stop-color="#D3D8DB"/><stop offset=".42" stop-color="#F2F4F5"/><stop offset=".7" stop-color="#B3B9BE"/><stop offset="1" stop-color="#737A80"/></linearGradient>
+    <linearGradient id="sfWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C79C7A"/><stop offset="1" stop-color="#9C7254"/></linearGradient>
+    <linearGradient id="sfBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E3A58"/><stop offset="1" stop-color="#5C2440"/></linearGradient>
+    <linearGradient id="sfDoor" x1="0" x2="1"><stop offset="0" stop-color="#7A3654"/><stop offset=".35" stop-color="#8E4767"/><stop offset="1" stop-color="#6A2B47"/></linearGradient>
+    <linearGradient id="sfStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9CBC3"/><stop offset="1" stop-color="#EADFD8"/></linearGradient>
+    <linearGradient id="sfAwnShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A2A3A" stop-opacity=".22"/><stop offset=".35" stop-color="#5A2A3A" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#5A2A3A" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="sfValShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#5A2A3A" stop-opacity="0"/><stop offset="1" stop-color="#5A2A3A" stop-opacity=".25"/></linearGradient>
+    <radialGradient id="sfSh"><stop offset="0" stop-color="#3A1A22" stop-opacity=".4"/><stop offset="1" stop-color="#3A1A22" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sfBulbGlow"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".95"/><stop offset=".35" stop-color="#FFD58A" stop-opacity=".35"/><stop offset="1" stop-color="#FFD58A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sfPool" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#FFE2B0" stop-opacity=".75"/><stop offset=".6" stop-color="#FFE2B0" stop-opacity=".18"/><stop offset="1" stop-color="#FFE2B0" stop-opacity="0"/></radialGradient>
+    <clipPath id="sfWinClip"><rect x="52" y="176" width="144" height="132"/></clipPath>
+    <clipPath id="sfDoorGlass"><path d="M241 296 V218 A26 14 0 0 1 293 218 V296Z"/></clipPath>
+    <filter id="sfB2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="sfB4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="sfEmb" x="-5%" y="-20%" width="110%" height="150%"><feDropShadow dx="0" dy=".7" stdDeviation=".35" flood-color="#2A0A18" flood-opacity=".7"/></filter>
   </defs>
-  <ellipse cx="180" cy="404" rx="196" ry="18" fill="#E2B6D6" opacity=".5"/>
-  <rect x="-10" y="392" width="380" height="30" rx="4" fill="#F6DAE8"/>
-  <!-- building -->
-  <rect x="34" y="92" width="292" height="302" rx="8" fill="#FFF5FA" stroke="#F1D3E4" stroke-width="2"/>
-  ${heart(58, 336, .55, '#F9DDEA')}${heart(96, 352, .45, '#EDE2FB')}${heart(150, 340, .5, '#F9DDEA')}${heart(186, 362, .45, '#EDE2FB')}${heart(70, 374, .4, '#EDE2FB')}${heart(300, 170, .45, '#F9DDEA')}
-  <rect x="24" y="80" width="312" height="22" rx="10" fill="#CDB6EE"/>
-  <rect x="30" y="97" width="300" height="5" rx="2" fill="#B89BE3" opacity=".55"/>
-  <path d="M24 86 Q180 102 336 86" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/>
-  ${bulbs}
-  <!-- sign board -->
-  <line x1="104" y1="70" x2="104" y2="82" stroke="#B89BE3" stroke-width="4"/><line x1="256" y1="70" x2="256" y2="82" stroke="#B89BE3" stroke-width="4"/>
-  <rect x="58" y="16" width="244" height="58" rx="20" fill="#fff" stroke="#F4ACC4" stroke-width="3"/>
-  <rect x="64" y="22" width="232" height="46" rx="15" fill="none" stroke="#E6D8FA" stroke-width="1.6" stroke-dasharray="4 4"/>
-  <text id="shopNameText" class="sign-name" x="180" y="46" text-anchor="middle"></text>
-  <text class="sign-sub" x="180" y="63" text-anchor="middle">♡ FLOWERS · SWEETS · LOVE ♡</text>
-  <g transform="translate(296 70) scale(.4)">${FLOWERS.blossom.head}</g>
-  <path d="${STAR_D}" transform="translate(284 6) scale(.7)" fill="#FFE58A"/>
-  <g transform="translate(66 20) rotate(-16) scale(.38)">${bow()}</g>
-  <!-- awning -->
-  <rect x="36" y="106" width="288" height="9" rx="4.5" fill="#E98FB0"/>
-  <rect x="40" y="112" width="280" height="25" fill="url(#stripe)"/>
-  ${scallops}
+
+  <!-- warm light spilling on the pavement -->
+  <ellipse class="glow" cx="160" cy="412" rx="190" ry="26" fill="url(#sfPool)"/>
+  <!-- pavement -->
+  <g mask="url(#sfMaskX)">
+    <rect x="-30" y="394" width="420" height="30" fill="url(#sfStone)"/>
+    <path d="M-30 406 H390 M-30 419 H390 M40 394 L34 406 M120 394 L118 406 M200 394 L202 406 M280 394 L286 406 M0 406 L-8 419 M80 406 L76 419 M160 406 L160 419 M240 406 L244 419 M320 406 L328 419" stroke="#B9A79D" stroke-width=".8" opacity=".55"/>
+    <rect x="-30" y="394" width="420" height="5" fill="#4A2A33" opacity=".18" filter="url(#sfB2)"/>
+  </g>
+
+  <!-- the building -->
+  <g mask="url(#sfMaskTop)">
+    <rect x="18" y="-10" width="324" height="404" fill="url(#sfPlaster)"/>
+    <rect x="18" y="-10" width="324" height="140" fill="url(#rfTex)" opacity=".1"/>
+  </g>
+  <rect x="12" y="50" width="336" height="5" fill="#FBF6F2"/><rect x="14" y="55" width="332" height="4" fill="#E2D3C9"/><rect x="12" y="59" width="336" height="4" fill="#F7F0EB"/>
+  <rect x="14" y="63" width="332" height="5" fill="#4A2A33" opacity=".22" filter="url(#sfB2)"/>
+  <!-- painted shop sign -->
+  <rect x="22" y="62" width="316" height="54" fill="url(#sfPil)"/>
+  <rect x="30" y="68" width="300" height="42" fill="url(#sfFascia)"/>
+  <rect x="30" y="68" width="300" height="1.4" fill="#000" opacity=".25"/>
+  <rect x="35" y="73" width="290" height="32" rx="1.5" fill="none" stroke="url(#sfGold)" stroke-width="1.1"/>
+  <g filter="url(#sfEmb)">
+    <text id="shopNameText" class="sign-name" x="180" y="93" text-anchor="middle" fill="url(#sfGold)"></text>
+    <text id="shopSubText" class="sign-sub" x="180" y="102.6" text-anchor="middle" fill="url(#sfGold)"></text>
+    <path d="M52 89 q8 -6 16 0 M52 89 q8 6 16 0 M60 89 h-14 M308 89 q-8 -6 -16 0 M308 89 q-8 6 -16 0 M300 89 h14" stroke="url(#sfGold)" stroke-width=".9" fill="none"/>
+  </g>
+  <rect x="20" y="116" width="320" height="4" fill="#F2E4E3"/>
+
+  <!-- shopfront woodwork -->
+  <rect x="18" y="120" width="324" height="274" fill="url(#sfPaint)"/>
   <!-- window -->
-  <rect class="glow" x="30" y="150" width="200" height="170" fill="url(#glowG)"/>
-  <rect x="54" y="166" width="150" height="130" rx="16" fill="#F4ACC4"/>
-  <rect x="58" y="170" width="142" height="122" rx="13" fill="#fff"/>
-  <rect class="glass" x="63" y="175" width="132" height="112" rx="10"/>
-  <text class="glass-text" x="129" y="198" text-anchor="middle">happy birthday ♡</text>
-  <path d="M71 184 L84 184 M71 190 L78 190" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <rect x="66" y="270" width="126" height="5" rx="2.5" fill="#fff"/>
-  <line x1="92" y1="262" x2="90" y2="246" stroke="#7FA37A" stroke-width="2"/><line x1="98" y1="262" x2="102" y2="242" stroke="#7FA37A" stroke-width="2"/>
-  <g transform="translate(90 244) scale(.4)">${FLOWERS.tulip.head}</g><g transform="translate(103 238) scale(.42)">${FLOWERS.rose.head}</g>
-  <path d="M83 270 l3 -14 h18 l3 14z" fill="#F7B3CF"/>${faceAt(95, 263, .3)}
-  <line x1="128" y1="258" x2="126" y2="240" stroke="#7FA37A" stroke-width="2"/><line x1="134" y1="258" x2="139" y2="246" stroke="#7FA37A" stroke-width="2"/>
-  <g transform="translate(126 238) scale(.44)">${FLOWERS.sunflower.head}</g><g transform="translate(140 246) scale(.36)">${FLOWERS.daisy.head}</g>
-  <rect x="119" y="254" width="24" height="16" rx="6" fill="#DCCBF5"/>${faceAt(131, 262, .3)}
-  <line x1="166" y1="260" x2="164" y2="244" stroke="#7FA37A" stroke-width="2"/><line x1="172" y1="260" x2="176" y2="248" stroke="#7FA37A" stroke-width="2"/>
-  <g transform="translate(164 242) scale(.42)">${FLOWERS.peony.head}</g><g transform="translate(178 248) scale(.36)">${FLOWERS.blossom.head}</g>
-  <path d="M159 270 l2 -12 h18 l2 12z" fill="#F7B3CF"/>${faceAt(170, 264, .28)}
-  <!-- flower box -->
-  ${leaf(58, 296, -50, .8)}${leaf(196, 296, 50, .8)}${leaf(128, 294, 0, .7)}
-  ${box(64, 'rose')}${box(86, 'daisy')}${box(108, 'tulip', .4)}${box(130, 'peony')}${box(152, 'blossom')}${box(174, 'sunflower', .38)}${box(194, 'daisy', .36)}
-  <rect x="48" y="296" width="162" height="22" rx="8" fill="#D9C6F2"/>
-  <path d="M60 307 h138" stroke="#fff" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" opacity=".9"/>
-  ${heart(129, 307, .5, '#F48FB6')}
+  <rect x="42" y="166" width="164" height="152" fill="#4A2A33" opacity=".25" filter="url(#sfB2)"/>
+  <rect x="44" y="168" width="160" height="148" fill="url(#sfFrame)"/>
+  <g clip-path="url(#sfWinClip)">
+    <rect x="52" y="176" width="144" height="132" fill="url(#sfShopIn)"/>
+    <rect x="52" y="176" width="144" height="132" fill="url(#sfLamp)"/>
+    <rect x="52" y="266" width="144" height="4" fill="url(#sfShelf)"/><rect x="52" y="270" width="144" height="3" fill="#5A3A2A" opacity=".25"/>
+    <rect x="52" y="302" width="144" height="6" fill="url(#sfShelf)"/>
+    ${jar(70, 266, 'peony', 3, .22, 3)}${jar(103, 266, 'tulip', 3, .2, 5)}${jar(146, 266, 'rose', 3, .2, 7)}${jar(178, 266, 'daisy', 3, .2, 9)}
+    ${jar(84, 302, 'blossom', 3, .22, 11)}${jar(124, 302, 'sunflower', 2, .22, 13)}${jar(164, 302, 'rose', 3, .2, 15)}
+    <rect class="glass" x="52" y="176" width="144" height="132" fill="#2A1A24"/>
+  </g>
+  <rect x="44" y="200" width="160" height="5" fill="url(#sfFrame)"/>
+  <rect x="98" y="168" width="4" height="34" fill="url(#sfFrame)"/><rect x="146" y="168" width="4" height="34" fill="url(#sfFrame)"/>
+  <text class="glass-text" x="124" y="227" text-anchor="middle" fill="url(#sfGold)" filter="url(#sfEmb)">Happy Birthday</text>
+  <rect x="52" y="176" width="144" height="132" fill="url(#sfReflect)"/>
+  <rect x="52" y="176" width="144" height="3" fill="#000" opacity=".12"/>
+  <!-- window box -->
+  ${bunch(66, 320, 'rose', 3, .3, 9, 21)}${bunch(100, 318, 'peony', 2, .32, 7, 23)}${bunch(128, 320, 'blossom', 3, .26, 8, 25)}${bunch(158, 318, 'rose', 2, .3, 7, 27)}${bunch(186, 320, 'peony', 2, .3, 6, 29)}
+  ${gGyp(84, 318, -10, .7, 3)}${gGyp(144, 318, 12, .7, 5)}${gGyp(176, 318, -6, .6, 7)}
+  <rect x="40" y="316" width="168" height="19" fill="url(#sfBox)"/>
+  <rect x="40" y="316" width="168" height="2" fill="#fff" opacity=".25"/>
+  <rect x="45" y="320" width="158" height="11" fill="none" stroke="url(#sfGold)" stroke-width=".7" opacity=".85"/>
+  ${gEuc(52, 330, 196, .7)}${gEuc(112, 332, 172, .55)}${gEuc(196, 330, 160, .66)}
+  <rect x="40" y="335" width="168" height="4" fill="#4A2A33" opacity=".3" filter="url(#sfB2)"/>
+  <!-- panel below the window -->
+  <rect x="48" y="342" width="152" height="40" fill="none" stroke="#B97E92" stroke-width="1.4"/>
+  <rect x="49.4" y="343.4" width="149.2" height="37.2" fill="none" stroke="#F0CCD7" stroke-width=".8"/>
+
   <!-- door -->
-  <path d="M222 394 V196 a46 46 0 0 1 92 0 V394Z" fill="#CDB6EE"/>
-  <path d="M230 394 V198 a38 38 0 0 1 76 0 V394Z" fill="#FFE4C8"/>
-  <circle cx="268" cy="300" r="40" fill="#FFF3E4" opacity=".7"/>
+  <rect x="226" y="168" width="82" height="226" fill="url(#sfFrame)"/>
+  <rect x="234" y="176" width="66" height="14" fill="url(#sfShopIn)"/><rect class="glass" x="234" y="176" width="66" height="14" fill="#2A1A24"/>
+  <rect x="234" y="176" width="66" height="14" fill="url(#sfReflect)"/>
+  <rect x="233" y="194" width="68" height="200" fill="url(#sfShopIn)"/>
+  <rect x="233" y="194" width="68" height="200" fill="url(#sfLamp)"/>
+  <rect x="233" y="360" width="68" height="34" fill="#B98D69" opacity=".55"/>
+  ${bucket(262, 384, 22, 16, bunch(262, 368, 'rose', 3, .28, 6, 41))}
   <g class="door">
-    <path d="M230 394 V198 a38 38 0 0 1 76 0 V394Z" fill="#F7B6CB"/>
-    <path d="M236 394 V200 a32 32 0 0 1 64 0 V394" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 5" opacity=".8"/>
-    ${heart(268, 216, 1.45, '#E7E0F9', 'class="glass" stroke="#fff" stroke-width="2"')}
-    <rect x="243" y="302" width="50" height="72" rx="10" fill="none" stroke="#E98FB0" stroke-width="3"/>
-    ${heart(268, 338, .9, '#F48FB6')}
-    ${heart(295, 290, .38, '#FFD27E', 'stroke="#E9AE3A" stroke-width="2"')}
-    <circle cx="268" cy="236" r="2.6" fill="#B89BE3"/>
-    <path d="M268 236 L247 249 M268 236 L289 249" stroke="#B89BE3" stroke-width="1.6"/>
+    <rect x="233" y="194" width="68" height="200" fill="url(#sfDoor)"/>
+    <g clip-path="url(#sfDoorGlass)">
+      <rect x="241" y="204" width="52" height="92" fill="url(#sfShopIn)"/><rect x="241" y="204" width="52" height="92" fill="url(#sfLamp)"/>
+      <rect class="glass" x="241" y="204" width="52" height="92" fill="#2A1A24"/>
+      <rect x="241" y="204" width="52" height="92" fill="url(#sfReflect)"/>
+    </g>
+    <path d="M241 296 V218 A26 14 0 0 1 293 218 V296Z" fill="none" stroke="url(#sfGold)" stroke-width="1.2"/>
+    <rect x="241" y="308" width="52" height="74" fill="none" stroke="#5A223C" stroke-width="1.6"/>
+    <rect x="242.4" y="309.4" width="49.2" height="71.2" fill="none" stroke="#A35A7B" stroke-width=".8"/>
+    <circle cx="296" cy="302" r="3.2" fill="url(#sfGold)"/><circle cx="295.2" cy="301.2" r="1" fill="#fff" opacity=".8"/>
+    <rect x="233" y="194" width="2" height="200" fill="#000" opacity=".15"/>
+    <circle cx="267" cy="214" r="1.3" fill="url(#sfGold)"/>
+    <path d="M267 214 L250 236 M267 214 L284 236" stroke="#D9C28E" stroke-width=".6" fill="none"/>
   </g>
   <g class="bell" id="bell">
-    <line x1="268" y1="148" x2="268" y2="156" stroke="#B89BE3" stroke-width="1.5"/>
-    <path d="M260 170 Q260 156 268 156 Q276 156 276 170 L278 172 H258Z" fill="#F6C844" stroke="#D9A72B" stroke-width="1.2"/>
-    <circle cx="268" cy="174" r="2.4" fill="#D9A72B"/>
+    <path d="M267 194 V199" stroke="#9C7A3A" stroke-width="1"/>
+    <path d="M261.5 207.5 Q261.5 199 267 199 Q272.5 199 272.5 207.5 L274 209 H260Z" fill="url(#sfGold)"/>
+    <circle cx="267" cy="210.4" r="1.5" fill="#9C7A3A"/>
   </g>
-  <!-- potted plants with faces -->
-  <g><ellipse cx="18" cy="350" rx="14" ry="22" fill="#B5D3A9"/><ellipse cx="10" cy="362" rx="9" ry="14" fill="#9CC392"/>
-     <g transform="translate(14 338) scale(.3)">${FLOWERS.blossom.head}</g><g transform="translate(24 354) scale(.26)">${FLOWERS.blossom.head}</g>
-     <path d="M3 370 h30 l-4 24 h-22z" fill="#F7B3CF"/>${faceAt(18, 381, .4)}</g>
-  <g><ellipse cx="342" cy="350" rx="14" ry="22" fill="#B5D3A9"/><ellipse cx="350" cy="362" rx="9" ry="14" fill="#9CC392"/>
-     <g transform="translate(338 342) scale(.3)">${FLOWERS.peony.head}</g><g transform="translate(348 356) scale(.26)">${FLOWERS.peony.head}</g>
-     <path d="M327 370 h30 l-4 24 h-22z" fill="#D9C6F2"/>${faceAt(342, 381, .4)}</g>
+
+  ${pilaster(18, 36)}${pilaster(206, 226)}${pilaster(308, 342)}
+  <!-- brass wall lantern -->
+  <circle class="glow" cx="325" cy="186" r="26" fill="url(#sfBulbGlow)"/>
+  <path d="M325 172 V168 M318 170 H332" stroke="#8C6A2E" stroke-width="1.4"/>
+  <path d="M319 176 L331 176 L325 171Z" fill="url(#sfGold)"/>
+  <rect x="319.5" y="176" width="11" height="15" fill="#FFE9B8" stroke="url(#sfGold)" stroke-width="1.2"/>
+  <path d="M325 176 V191" stroke="#B98A2E" stroke-width=".7"/>
+  <path d="M318.5 191 H331.5 L329 195 H321Z" fill="url(#sfGold)"/>
+
+  <!-- awning -->
+  <rect x="18" y="148" width="324" height="20" fill="#4A2A33" opacity=".28" filter="url(#sfB4)"/>
+  <g>${awn}<path d="M24 120 L336 120 L348 148 L12 148Z" fill="url(#sfAwnShade)"/></g>
+  <g>${val}<rect x="12" y="148" width="336" height="14" fill="url(#sfValShade)" style="mix-blend-mode:multiply" opacity=".9"/></g>
+  <path d="M12 148 H348" stroke="#fff" stroke-width=".7" opacity=".5"/>
+  <path d="M16 160 Q180 176 344 160" stroke="#6B5A4E" stroke-width=".6" fill="none" opacity=".8"/>
+  ${bulbs}
+
+  <!-- flowers for sale out front -->
+  <rect x="46" y="368" width="156" height="4" fill="#E5CBB4"/>
+  <rect x="46" y="372" width="156" height="24" fill="url(#sfWood)"/>
+  <path d="M46 380 H202 M46 388 H202" stroke="#7E5940" stroke-width=".6" opacity=".55"/>
+  ${bucket(72, 368, 26, 18, bunch(72, 350, 'peony', 4, .34, 7, 51))}
+  ${bucket(124, 368, 26, 18, bunch(124, 350, 'rose', 5, .32, 8, 53))}
+  ${bucket(176, 368, 26, 18, bunch(176, 350, 'tulip', 4, .32, 7, 55))}
+  ${bucket(96, 404, 28, 20, bunch(96, 384, 'daisy', 4, .34, 8, 57))}
+  ${bucket(152, 404, 28, 20, bunch(152, 384, 'blossom', 4, .36, 8, 59))}
+  ${bucket(24, 404, 26, 22, bunch(24, 382, 'tulip', 3, .32, 6, 61) + gEuc(16, 384, -18, .8) )}
+  ${bucket(330, 404, 30, 24, gEuc(340, 382, 22, .9) + bunch(330, 380, 'sunflower', 3, .4, 8, 63))}
 </svg>`;
     storefront.insertAdjacentHTML('afterbegin', svg);
-    const nameText = $('#shopNameText');
-    nameText.textContent = fill(C.shopName);
+    const nameText = $('#shopNameText'), subText = $('#shopSubText');
+    const full = fill(C.shopName), m = full.match(/^(.*?)\s+(flower\s+shop)$/i);
+    nameText.textContent = m ? m[1] : full;
+    subText.textContent = (m ? m[2] : 'flowers · sweets · love').toUpperCase();
     const fit = () => {
       try {
         nameText.removeAttribute('textLength'); nameText.removeAttribute('lengthAdjust');
-        if (nameText.getComputedTextLength() > 226) { nameText.setAttribute('textLength', '226'); nameText.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+        if (nameText.getComputedTextLength() > 236) { nameText.setAttribute('textLength', '236'); nameText.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
       } catch (e) { /* not rendered yet */ }
     };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     setTimeout(fit, 600);
-  })();
+  }
 
   scenes.shop = {
     enter() {
@@ -1700,7 +1842,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
       storefront.style.transition = '';
       doorSign.classList.remove('flipped');
       doorSign.disabled = false;
-      $('#shopHint').textContent = 'tap the sign on the door 🌸';
+      $('#shopHint').textContent = 'tap the sign on the door';
     }
   };
   doorSign.addEventListener('click', () => {
@@ -1977,6 +2119,8 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--berry)
     }
     return g + '</g>';
   };
+
+  drawShop();
 
   /* ========================================================================
      BOUQUET (shared)
